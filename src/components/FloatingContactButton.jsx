@@ -6,6 +6,7 @@ import '../styles/FloatingContactButton.css';
 
 const OPTIONS = [
   { icon: 'fas fa-paper-plane', label: 'Contact form', to: '/contact' },
+  { icon: 'fas fa-calendar-check', label: 'Book a call', href: LINKS.calendly },
   { icon: 'far fa-copy', label: 'Copy email', action: 'copy' },
   { icon: 'fab fa-linkedin', label: 'LinkedIn', href: LINKS.linkedin },
   { icon: 'fab fa-github', label: 'GitHub', href: LINKS.github },

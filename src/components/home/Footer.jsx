@@ -1,5 +1,6 @@
 import React from "react";
-import { CONTACT_EMAIL } from "../../data/profile";
+import { Link } from "react-router-dom";
+import { CONTACT_EMAIL, LINKS } from "../../data/profile";
 import { copyWithToast } from "../../lib/toast";
 
 const SOCIAL_LINKS = [
@@ -26,6 +27,9 @@ const Footer = () => {
             >
               <i className="far fa-copy" aria-hidden="true"></i> Copy
             </button>
+            <a href={LINKS.calendly} target="_blank" rel="noopener noreferrer" className="copy-chip">
+              <i className="fas fa-calendar-check" aria-hidden="true"></i> Book a call
+            </a>
           </div>
           <div className="footer-social">
             {SOCIAL_LINKS.map((social) => (
@@ -53,6 +57,11 @@ const Footer = () => {
           </div>
 
           <div className="footer-meta">
+            <nav className="footer-meta-links" aria-label="Footer">
+              <Link to="/work">Work</Link>
+              <Link to="/resume">Resume</Link>
+              <Link to="/status">Status</Link>
+            </nav>
             <span>&copy; {new Date().getFullYear()} Anurag Vaidhya. All rights reserved.</span>
           </div>
         </div>

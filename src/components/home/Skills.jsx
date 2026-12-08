@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import Reveal from "../Reveal";
 import TechRadar from "../skills/TechRadar";
 import FocusAreas from "../skills/FocusAreas";
+import SkillModal from "../skills/SkillModal";
 import { SKILL_CATEGORIES, CERTIFICATIONS, levelLabel } from "../../data/profile";
 
 const RESPONSIBILITY_CATEGORIES = [
@@ -87,6 +88,17 @@ const Skills = () => {
   const [search, setSearch] = useState("");
   const [activeRespCategory, setActiveRespCategory] = useState(0);
   const respCategory = RESPONSIBILITY_CATEGORIES[activeRespCategory];
+  const [openSkill, setOpenSkill] = useState(null);
+  const closeSkill = useCallback(() => setOpenSkill(null), []);
+
+  // Focus cards jump to their category in the Technical Skills tab.
+  const showCategory = (id) => {
+    setActiveTab("technical");
+    setSearch("");
+    requestAnimationFrame(() => {
+      document.getElementById(`skills-${id}`)?.scrollIntoView({ block: "start" });
+    });
+  };
 
   const filteredCategories = SKILL_CATEGORIES.map((cat) => ({
     ...cat,
@@ -99,7 +111,7 @@ const Skills = () => {
   return (
     <div className="container">
       <Reveal as="section" style={{ marginBottom: "var(--space-xl)" }}>
-        <FocusAreas />
+        <FocusAreas onSelect={showCategory} />
       </Reveal>
 
       <Reveal as="section" className="section" style={{ paddingTop: 0 }}>
@@ -125,7 +137,7 @@ const Skills = () => {
         {activeTab === "technical" && (
           <div className="stack" style={{ '--gap': 'var(--space-xl)' }}>
             {(search ? filteredCategories : SKILL_CATEGORIES).map((cat) => (
-              <div key={cat.id}>
+              <div key={cat.id} id={`skills-${cat.id}`} className="skills-category">
                 <h3 className="cluster" style={{ '--gap': 'var(--space-2xs)', fontSize: "var(--fs-md)", marginBottom: "var(--space-sm)" }}>
                   <i className={cat.icon} style={{ color: "var(--color-accent)" }} aria-hidden="true"></i> {cat.title}
                 </h3>
@@ -133,7 +145,16 @@ const Skills = () => {
                   {cat.skills.map((skill) => (
                     <div key={skill.name} className={`card card-pad card-hover ${skill.featured ? "skill-featured" : ""}`}>
                       <div className="spread">
-                        <h4 style={{ fontSize: "var(--fs-md)" }}>{skill.name}</h4>
+                        <h4 style={{ fontSize: "var(--fs-md)" }}>
+                          <button
+                            type="button"
+                            className="card-stretch"
+                            aria-haspopup="dialog"
+                            onClick={() => setOpenSkill({ ...skill, category: cat.title })}
+                          >
+                            {skill.name}
+                          </button>
+                        </h4>
                         <span className={`tag ${skill.featured ? "tag-accent" : ""}`}>{skill.featured ? "Core · " : ""}{levelLabel(skill.level)}</span>
                       </div>
                       {skill.experience && (
@@ -205,6 +226,8 @@ const Skills = () => {
           </>
         )}
       </Reveal>
+
+      <SkillModal skill={openSkill} onClose={closeSkill} />
     </div>
   );
 };

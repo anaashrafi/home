@@ -429,3 +429,168 @@ html[data-banner-open] .page-header {
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* ---------- Clickable cards: one stretched button makes the whole card the hit area ---------- */
+.card-stretch {
+  all: unset;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.card-stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* Focus ring goes on the whole card, not the title text */
+.card:has(.card-stretch:focus-visible),
+.focus-item:has(.card-stretch:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Focus cards only behave like buttons when they are one (Skills page) */
+.focus-item:has(.card-stretch) {
+  cursor: pointer;
+  transition: transform var(--duration-base) var(--ease-spring), box-shadow var(--duration-base) var(--ease-out),
+              border-color var(--duration-base) var(--ease-out);
+}
+
+.focus-item:has(.card-stretch):hover {
+  transform: translate(-2px, -3px);
+  border-color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+
+.focus-item:has(.card-stretch):active,
+.card:has(.card-stretch):active {
+  transform: translate(0, 0) scale(0.99);
+  box-shadow: var(--shadow-sm);
+  transition-duration: 60ms;
+}
+
+/* Hint that a skill card opens: an arrow that slides in on hover/focus */
+.card h4:has(.card-stretch)::after {
+  content: '\2197';
+  display: inline-block;
+  margin-left: 0.35rem;
+  color: var(--color-accent);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity var(--duration-fast), transform var(--duration-base) var(--ease-spring);
+}
+
+.card:has(.card-stretch):hover h4::after,
+.card:has(.card-stretch:focus-visible) h4::after {
+  opacity: 1;
+  transform: none;
+}
+
+.skills-category {
+  scroll-margin-top: calc(var(--nav-height) + var(--space-lg));
+}
+
+/* ---------- Skill detail modal (reuses the command-palette overlay) ---------- */
+.skill-modal {
+  max-width: 560px;
+  max-height: calc(100vh - 16vh);
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--color-text);
+  box-shadow: 6px 6px 0 var(--color-text);
+}
+
+.skill-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.skill-modal-head h2 {
+  font-size: var(--fs-xl);
+  margin: 0.15rem 0 0.5rem;
+}
+
+.skill-modal-kicker,
+.skill-modal-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-tertiary);
+}
+
+.skill-modal-label {
+  margin-bottom: var(--space-2xs);
+}
+
+.skill-modal-note {
+  margin-left: 0.5rem;
+  font-size: var(--fs-xs);
+  color: var(--color-text-secondary);
+}
+
+.skill-modal-body {
+  overflow-y: auto;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.skill-usage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-usage li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: var(--space-sm);
+  border-left: 2px solid var(--color-border-strong);
+}
+
+.skill-usage li:first-child {
+  border-left-color: var(--color-accent);
+}
+
+.skill-usage-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: var(--fs-sm);
+}
+
+.skill-usage-head span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.skill-usage p {
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--lh-snug);
+}
+
+.skill-modal-foot {
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+}

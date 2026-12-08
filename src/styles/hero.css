@@ -189,15 +189,7 @@
   color: var(--color-accent);
 }
 
-.hero-focus li:first-child {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-bg);
-}
 
-.hero-focus li:first-child i {
-  color: var(--color-accent);
-}
 
 .hero-lede strong {
   font-weight: 600;

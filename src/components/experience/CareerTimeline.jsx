@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Reveal from "../Reveal";
 import { EXPERIENCES, DOMAINS, tenureMonths, formatTenure, careerStartYear } from "../../data/profile";
 
@@ -6,6 +6,46 @@ const CareerTimeline = () => {
   const [filter, setFilter] = useState("all");
   const [expanded, setExpanded] = useState(() => new Set([EXPERIENCES[EXPERIENCES.length - 1].id]));
   const itemRefs = useRef({});
+  const listRef = useRef(null);
+
+  /* Scroll progress: each rail segment fills as it passes a line ~55% down the viewport,
+     and its node lights up once reached. Written straight to the DOM (CSS var + data attr)
+     so scrolling never re-renders React. */
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return undefined;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const anchor = window.innerHeight * 0.55;
+      list.querySelectorAll(".ct-item").forEach((li) => {
+        const rail = li.querySelector(".ct-rail");
+        const node = li.querySelector(".ct-node");
+        if (!rail || !node) return;
+        const r = rail.getBoundingClientRect();
+        const fill = r.height ? Math.min(1, Math.max(0, (anchor - r.top) / r.height)) : 0;
+        rail.style.setProperty("--fill", fill.toFixed(3));
+        const n = node.getBoundingClientRect();
+        if (n.top + n.height / 2 <= anchor) li.dataset.reached = "";
+        else delete li.dataset.reached;
+      });
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    // Expanding or collapsing a card changes rail heights.
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    ro?.observe(list);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      ro?.disconnect();
+    };
+  }, []);
 
   const items = useMemo(
     () => [...EXPERIENCES].reverse().map((e) => ({ ...e, months: tenureMonths(e) })),
@@ -73,7 +113,7 @@ const CareerTimeline = () => {
       </div>
 
       {/* Vertical timeline */}
-      <ol className="ct">
+      <ol className="ct" ref={listRef}>
         {items.map((e) => {
           const isOpen = expanded.has(e.id);
           const isMatch = matches(e);

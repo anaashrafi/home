@@ -1,6 +1,8 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Reveal from "../Reveal";
+import { resolveEvidence } from "../../data/work";
+import { CERTIFICATIONS } from "../../data/profile";
 
 const PRINCIPLES = [
   { icon: "fas fa-users", title: "Empowerment", desc: "Enabling team members to take ownership and make decisions" },
@@ -35,13 +37,85 @@ const AREAS = [
   ] },
 ];
 
-const TABS = [
-  { id: "philosophy", icon: "fas fa-lightbulb", label: "Philosophy" },
-  { id: "areas", icon: "fas fa-cogs", label: "Core Areas" },
+/*
+  Leadership styles. "In practice" items are { exp, match } references into
+  EXPERIENCES highlights (see resolveEvidence in data/work.js), quoted verbatim.
+*/
+const STYLES = [
+  {
+    id: "transformational",
+    name: "Transformational",
+    tagline: "Set a direction worth following, then help people grow into it.",
+    traits: ["Clear vision", "Raise the bar", "Coach, don't rescue", "Lead by example"],
+    evidence: [
+      { exp: "accenture", match: "Defined and led" },
+      { exp: "accenture", match: "security-by-default culture" },
+      { exp: "cognizant", match: "Led cloud migration and modernisation" },
+    ],
+  },
+  {
+    id: "democratic",
+    name: "Democratic",
+    tagline: "The people closest to the work help make the call, and everyone knows how decisions get made.",
+    traits: ["Design reviews over decrees", "Shared standards", "Autonomy inside guardrails", "Explain the why"],
+    evidence: [
+      { exp: "auspost", match: "workshops and design reviews" },
+      { exp: "cognizant", match: "self-service" },
+      { exp: "auspost", match: "product, and engineering leadership" },
+    ],
+  },
 ];
 
+/* What an engineering manager is accountable for, mapped to evidence from past roles. */
+const EM_COMPETENCIES = [
+  { icon: "fas fa-users", title: "Building & running teams", desc: "Who to hire, how the team scales, and how it runs day to day: standards, runbooks, on-call.", evidence: [{ exp: "accenture", match: "hired, and scaled" }] },
+  { icon: "fas fa-seedling", title: "Growing people", desc: "Regular coaching, stretch work and honest feedback.", evidence: [{ exp: "auspost", match: "Mentoring platform engineers" }, { exp: "wipro", match: "mentoring" }] },
+  { icon: "fas fa-compass-drafting", title: "Technical judgement", desc: "Enough depth to make good calls, review designs and earn engineers' trust.", evidence: [{ exp: "thoughtworks", match: "AI security in the request path" }, { exp: "accenture", match: "Modular Terraform" }] },
+  { icon: "fas fa-route", title: "Strategy & roadmap", desc: "Turning organisational goals into a plan a team can deliver.", evidence: [{ exp: "auspost", match: "Translating strategic goals" }] },
+  { icon: "fas fa-handshake", title: "Stakeholders", desc: "Working across product, architecture, security and the business.", evidence: [{ exp: "wipro", match: "stakeholder management" }, { exp: "auspost", match: "Defining multi-cloud" }] },
+  { icon: "fas fa-calendar-check", title: "Delivery & planning", desc: "Sequencing work, managing risk and keeping commitments realistic.", evidence: [{ exp: "thoughtworks", match: "wave sequencing" }, { exp: "wipro", match: "global clients" }] },
+];
+
+/* Forward-looking: how I'd start, stated as a plan rather than a claim. */
+const FIRST_90 = [
+  { when: "Days 1–30", title: "Listen", items: ["1:1 with every engineer: goals, frustrations, what to keep", "Map systems, on-call load and where time really goes", "Meet product, security and architecture partners"] },
+  { when: "Days 31–60", title: "Stabilise", items: ["Agree team working norms and how decisions get made", "Fix the top on-call and toil pain points", "Make the roadmap and priorities visible"] },
+  { when: "Days 61–90", title: "Shape", items: ["Growth plans with each engineer", "A roadmap co-owned with product and stakeholders", "Health metrics the team chooses and reviews together"] },
+];
+
+const scrumCert = CERTIFICATIONS.find((c) => /scrum/i.test(c.name));
+
+const Evidence = ({ refs }) => {
+  const items = refs.map(resolveEvidence).filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <ul className="lead-evidence">
+      {items.map((ev, i) => (
+        <li key={`${ev.id}-${i}`}>
+          <span className="lead-ev-text">{ev.text}</span>
+          <span className="lead-ev-co">{ev.company}</span>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+const TABS = [
+  { id: "philosophy", icon: "fas fa-lightbulb", label: "Philosophy" },
+  { id: "em", icon: "fas fa-users-cog", label: "Engineering Manager" },
+  { id: "areas", icon: "fas fa-cogs", label: "Core Areas" },
+];
+const tabFromHash = (hash) => {
+  const h = (hash || "").slice(1);
+  return TABS.some((t) => t.id === h) ? h : "philosophy";
+};
+
 const Leadership = () => {
-  const [activeTab, setActiveTab] = useState("philosophy");
+  // The active tab lives in the URL hash, so /leadership#em can be shared and linked to.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activeTab = tabFromHash(location.hash);
+  const setActiveTab = (id) => navigate({ hash: `#${id}` }, { replace: true, preventScrollReset: true });
 
   return (
     <div className="container">
@@ -55,6 +129,26 @@ const Leadership = () => {
         </div>
 
         {activeTab === "philosophy" && (
+          <>
+          <div className="lead-styles-head">
+            <span className="section-kicker">{"// leadership style"}</span>
+            <h2 className="section-title">Transformational, with a democratic default.</h2>
+            <p>I set direction and raise the bar, and the people doing the work help decide how we get there.</p>
+          </div>
+          <div className="lead-styles">
+            {STYLES.map((st, i) => (
+              <article key={st.id} className="card card-pad lead-style">
+                <span className="lead-style-num">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="lead-style-name">{st.name}</h3>
+                <p className="lead-style-tag">{st.tagline}</p>
+                <ul className="lead-traits">
+                  {st.traits.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+                <h4 className="lead-sub">In practice</h4>
+                <Evidence refs={st.evidence} />
+              </article>
+            ))}
+          </div>
           <div style={{ maxWidth: 760 }}>
             <div className="card card-pad" style={{ padding: "var(--space-lg)" }}>
               <span className="icon-tile"><i className="fas fa-heart"></i></span>
@@ -76,6 +170,57 @@ const Leadership = () => {
                 ))}
               </div>
             </div>
+          </div>
+          </>
+        )}
+
+        {activeTab === "em" && (
+          <div className="em">
+            <div className="lead-styles-head">
+              <span className="section-kicker">{"// engineering manager"}</span>
+              <h2 className="section-title">Already doing much of the job.</h2>
+              <p>
+                As a lead I've hired, coached, run on-call and owned roadmaps alongside hands-on platform work.
+                Here's that experience mapped against what an engineering manager is accountable for, quoted from my roles.
+              </p>
+            </div>
+
+            <div className="em-grid">
+              {EM_COMPETENCIES.map((c) => (
+                <article key={c.title} className="card card-pad em-card">
+                  <div className="em-card-head">
+                    <span className="icon-tile"><i className={c.icon} aria-hidden="true"></i></span>
+                    <h3>{c.title}</h3>
+                  </div>
+                  <p className="em-desc">{c.desc}</p>
+                  <Evidence refs={c.evidence} />
+                </article>
+              ))}
+            </div>
+
+            {scrumCert && (
+              <p className="em-note">
+                <i className="fas fa-certificate" aria-hidden="true"></i> {scrumCert.name} ({scrumCert.issuer}, {scrumCert.year})
+              </p>
+            )}
+
+            <div className="lead-styles-head" style={{ marginTop: "var(--space-2xl)" }}>
+              <span className="section-kicker">{"// first 90 days"}</span>
+              <h2 className="section-title">How I'd start.</h2>
+              <p>A plan, not a promise of results: what I'd do in a new engineering manager role.</p>
+            </div>
+            <ol className="em-90">
+              {FIRST_90.map((phase) => (
+                <li key={phase.when} className="card card-pad em-phase">
+                  <span className="em-when">{phase.when}</span>
+                  <h3>{phase.title}</h3>
+                  <ul>
+                    {phase.items.map((it) => <li key={it}>{it}</li>)}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+
           </div>
         )}
 

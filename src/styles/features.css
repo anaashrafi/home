@@ -682,7 +682,27 @@
 
 .ct-item:first-child .ct-rail::before {
   top: 1.6rem;
-  background: linear-gradient(var(--color-accent), var(--color-border));
+}
+
+/* Scroll progress fill (driven by --fill from CareerTimeline) */
+.ct-rail::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: calc(-1 * var(--space-sm));
+  width: 2px;
+  background: var(--color-accent);
+  transform-origin: top;
+  transform: scaleY(var(--fill, 0));
+}
+
+.ct-item:last-child .ct-rail::after {
+  bottom: auto;
+  height: 1.6rem;
+}
+
+.ct-item:first-child .ct-rail::after {
+  top: 1.6rem;
 }
 
 .ct-item {
@@ -702,6 +722,15 @@
   border-radius: 50%;
   background: var(--brand);
   box-shadow: 0 0 0 4px var(--color-bg), 0 0 0 5px var(--color-border);
+}
+
+.ct-node {
+  transition: background var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+}
+
+.ct-item[data-reached] .ct-node {
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-bg), 0 0 0 5px var(--color-accent);
 }
 
 .ct-item.current .ct-node {
@@ -859,6 +888,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tenure-seg.current::after { animation: none; display: none; }
+  .ct-node { transition: none; }
 }
 
 .leadership-journey-cta {
@@ -922,12 +952,6 @@
   border: 1px solid var(--color-border-strong);
 }
 
-/* The #1 focus is marked by a tint and an ink edge, not a solid fill */
-.focus-primary {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent);
-}
-
 .focus-rank {
   position: absolute;
   top: var(--space-sm);
@@ -937,8 +961,6 @@
   color: var(--color-text-tertiary);
 }
 
-.focus-primary .focus-rank { color: var(--color-accent); }
-
 .focus-icon {
   width: 40px;
   height: 40px;
@@ -947,11 +969,6 @@
   border-radius: var(--radius-sm);
   background: var(--color-accent-soft);
   color: var(--color-accent);
-}
-
-.focus-primary .focus-icon {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
 }
 
 .focus-body strong {
@@ -977,11 +994,9 @@
   color: var(--color-text-secondary);
 }
 
-.focus-primary .focus-chip {
-  background: var(--color-bg-elevated);
-}
-
-.focus-primary .focus-chip-lead {
+/* All four tiles look alike (the 01–04 rank shows priority); only the lead
+   technology, AWS, gets an accent outline so it never reads as a selected tile. */
+.focus-chip-lead {
   border-color: var(--color-accent);
   color: var(--color-accent);
   font-weight: 700;

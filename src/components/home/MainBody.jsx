@@ -35,7 +35,10 @@ const MainBody = () => (
           </h1>
 
           <p className="hero-lede">
-            I design, automate and secure <strong>enterprise cloud platforms</strong> on AWS, GCP and Azure, with Kubernetes, Terraform and DevSecOps built in.
+            I build <strong>secure, automated cloud platforms</strong> on AWS, GCP and Azure, from the landing zone up to the delivery pipeline.
+            <span className="hero-lede-muted">
+              Governance and guardrails, container platforms, infrastructure as code, delivery pipelines, supply-chain security, observability and secure AI platforms.
+            </span>
           </p>
 
           <ul className="hero-focus" aria-label="Core focus">
