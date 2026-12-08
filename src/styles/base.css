@@ -32,55 +32,52 @@ body {
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 30, 'WONK' 0;
   line-height: var(--lh-tight);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
-/* Fixed aurora backdrop — soft drifting color fields behind all content */
+/* Blueprint backdrop — fine grid + major grid, fading out down the page */
 body::before {
   content: '';
   position: fixed;
-  inset: -20vh -20vw;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(40vw 40vw at 15% 10%, var(--aurora-1), transparent 70%),
-    radial-gradient(35vw 35vw at 90% 20%, var(--aurora-2), transparent 70%),
-    radial-gradient(30vw 30vw at 60% 95%, var(--aurora-3), transparent 70%);
-  filter: blur(20px);
-  animation: aurora-drift 28s ease-in-out infinite alternate;
+  background-image:
+    linear-gradient(var(--grid-line-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.25) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.25) 100%);
 }
 
-/* Subtle dot grid on top of the aurora for texture */
+/* Paper grain — static SVG noise so surfaces feel printed, not rendered */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%);
-  opacity: 0.7;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@keyframes aurora-drift {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  100% { transform: translate3d(4vw, 3vh, 0) rotate(6deg); }
+/* Hazard stripe utility — the identity's signature mark */
+.hazard {
+  background: var(--stripes);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body::before { animation: none; }
-}
-
+/* Legacy name: in this identity it's a flat signal-orange italic, not a gradient */
 .gradient-text {
-  background: var(--gradient-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-accent);
+  font-style: italic;
+  font-weight: 500;
 }
 
 .sr-only {
@@ -150,6 +147,14 @@ code, pre {
 ::selection {
   background: var(--color-accent);
   color: var(--color-accent-contrast);
+}
+
+/* Links inside running copy read as annotated references */
+p a:not([class]) {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 /* Focus ring — visible only for keyboard navigation */

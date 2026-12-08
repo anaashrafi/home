@@ -12,16 +12,6 @@ const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 
 const Line = ({ children, tone }) => <div className={`term-out ${tone ? `term-${tone}` : ""}`}>{children}</div>;
 
-const Bar = ({ value }) => {
-  const filled = Math.round(value / 10);
-  return (
-    <span className="term-bar" aria-label={`${value}%`}>
-      <span className="term-bar-fill">{"█".repeat(filled)}</span>
-      <span className="term-bar-empty">{"░".repeat(10 - filled)}</span>
-    </span>
-  );
-};
-
 /* Command registry. Each `run` returns React nodes (or a Promise of them). */
 const buildCommands = ({ navigate, setTheme, resolvedTheme }) => {
   const pageSlugs = PAGES.map((p) => (p.to === "/" ? "home" : p.to.slice(1)));
@@ -79,8 +69,8 @@ const buildCommands = ({ navigate, setTheme, resolvedTheme }) => {
           .slice(0, 8)
           .map((s) => (
             <Line key={s.name}>
-              <span className="term-skill">{s.name.padEnd(20, " ")}</span>
-              <Bar value={s.level} /> <span className="term-dim">{levelLabel(s.level)}</span>
+              <span className="term-skill">{s.name.padEnd(24, "\u00a0")}</span>
+              <span className="term-dim">{levelLabel(s.level)}</span>
             </Line>
           )),
     },
@@ -89,8 +79,7 @@ const buildCommands = ({ navigate, setTheme, resolvedTheme }) => {
       run: () =>
         CERTIFICATIONS.map((c) => (
           <Line key={c.name}>
-            <span className={c.status === "Active" ? "term-ok" : "term-dim"}>{c.status === "Active" ? "✓" : "○"}</span> {c.name}{" "}
-            <span className="term-dim">({c.year})</span>
+            <span className="term-accent">{c.year}</span> {c.name}
           </Line>
         )),
     },

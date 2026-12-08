@@ -7,8 +7,8 @@ const ProjectsPage = () => (
   <div>
     <PageHeader
       kicker="~/projects"
-      title="Projects & Open Source"
-      subtitle="Live data from GitHub: activity, languages and repositories across cloud infrastructure, automation and DevOps tooling."
+      title="Projects"
+      subtitle="Public repositories on GitHub: infrastructure code, automation experiments and side projects."
     />
     <div className="container" style={{ marginBottom: "var(--space-xl)" }}>
       <GitHubStats />

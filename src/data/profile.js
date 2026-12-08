@@ -30,8 +30,8 @@ export const FOCUS_AREAS = [
 ];
 
 export const SUMMARY = [
-  "I design, automate, and secure enterprise-scale cloud platforms. I engineer future-proof platforms on AWS and OpenShift, drive Terraform-based infrastructure as code at scale, and embed security and governance into every delivery layer — including secure platforms for generative AI and agentic workloads on AWS Bedrock.",
-  "I translate strategic goals into actionable engineering outcomes: coaching teams, championing an automation-first culture, and aligning platform capability with business objectives across complex enterprise environments.",
+  "I design, automate and secure enterprise cloud platforms. Most of my work is on AWS, with GCP and Azure alongside: landing zones and organisation guardrails, Kubernetes and OpenShift platforms, Terraform at scale, and security and governance built into delivery. Recently that has included secure platforms for generative AI and agentic workloads on AWS Bedrock.",
+  "I also work on the people side: coaching engineers, building an automation-first culture, and turning strategic goals into platform roadmaps that teams can actually deliver.",
 ];
 
 /* Domains are used as timeline filters. Each experience lists the domains it touched. */

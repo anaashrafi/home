@@ -1,106 +1,110 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { CONTACT_EMAIL, LINKS } from '../data/profile';
+import { copyWithToast } from '../lib/toast';
 import '../styles/FloatingContactButton.css';
+
+const OPTIONS = [
+  { icon: 'fas fa-paper-plane', label: 'Contact form', to: '/contact' },
+  { icon: 'far fa-copy', label: 'Copy email', action: 'copy' },
+  { icon: 'fab fa-linkedin', label: 'LinkedIn', href: LINKS.linkedin },
+  { icon: 'fab fa-github', label: 'GitHub', href: LINKS.github },
+];
 
 const FloatingContactButton = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const ref = useRef(null);
+  const location = useLocation();
 
   useEffect(() => {
-    const toggleVisibility = () => {
-      // Show button after scrolling down 300px
-      if (window.pageYOffset > 300) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-        setIsExpanded(false);
-      }
+    const onScroll = () => {
+      const show = window.scrollY > 300;
+      setIsVisible(show);
+      if (!show) setIsExpanded(false);
     };
-
-    window.addEventListener('scroll', toggleVisibility);
-    return () => window.removeEventListener('scroll', toggleVisibility);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const contactOptions = [
-    {
-      icon: 'fas fa-envelope',
-      label: 'Contact Form',
-      link: '/contact',
-      isInternal: true
-    },
-    {
-      icon: 'fas fa-paper-plane',
-      label: 'Email Me',
-      link: 'mailto:anuragvaidhya786@gmail.com',
-      isInternal: false
-    },
-    {
-      icon: 'fab fa-linkedin',
-      label: 'LinkedIn',
-      link: 'https://www.linkedin.com/in/anurag-vaidhya-47b93222',
-      isInternal: false
-    },
-    {
-      icon: 'fab fa-github',
-      label: 'GitHub',
-      link: 'https://github.com/anuu1989',
-      isInternal: false
-    }
-  ];
+  // Collapse on navigation (state adjusted during render, no effect needed).
+  const [path, setPath] = useState(location.pathname);
+  if (path !== location.pathname) {
+    setPath(location.pathname);
+    setIsExpanded(false);
+  }
+
+  // Close on outside click or Escape.
+  useEffect(() => {
+    if (!isExpanded) return undefined;
+    const onDown = (e) => ref.current && !ref.current.contains(e.target) && setIsExpanded(false);
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setIsExpanded(false);
+        ref.current?.querySelector('.floating-contact-button')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isExpanded]);
+
+  // The contact page already is the contact surface.
+  if (location.pathname.startsWith('/contact')) return null;
+
+  const close = () => setIsExpanded(false);
+
+  const renderOption = (option) => {
+    const inner = (
+      <>
+        <i className={option.icon} aria-hidden="true"></i>
+        <span>{option.label}</span>
+      </>
+    );
+    if (option.to) return <Link to={option.to} className="floating-contact-link" onClick={close}>{inner}</Link>;
+    if (option.href) return <a href={option.href} className="floating-contact-link" target="_blank" rel="noopener noreferrer" onClick={close}>{inner}</a>;
+    return (
+      <button
+        type="button"
+        className="floating-contact-link"
+        onClick={() => {
+          copyWithToast(CONTACT_EMAIL, { message: 'Email copied to clipboard', fallbackHref: `mailto:${CONTACT_EMAIL}` });
+          close();
+        }}
+      >
+        {inner}
+      </button>
+    );
+  };
 
   return (
-    <>
-      {isVisible && (
-        <div className={`floating-contact-container ${isExpanded ? 'expanded' : ''}`}>
-          {/* Contact Options */}
-          {isExpanded && (
-            <div className="floating-contact-options">
-              {contactOptions.map((option, index) => (
-                <div
-                  key={option.label}
-                  className="floating-contact-option"
-                  style={{ animationDelay: `${index * 0.05}s` }}
-                >
-                  {option.isInternal ? (
-                    <Link
-                      to={option.link}
-                      className="floating-contact-link"
-                      onClick={() => setIsExpanded(false)}
-                      title={option.label}
-                    >
-                      <i className={option.icon}></i>
-                      <span className="floating-contact-label">{option.label}</span>
-                    </Link>
-                  ) : (
-                    <a
-                      href={option.link}
-                      className="floating-contact-link"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setIsExpanded(false)}
-                      title={option.label}
-                    >
-                      <i className={option.icon}></i>
-                      <span className="floating-contact-label">{option.label}</span>
-                    </a>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Main Button */}
-          <button
-            className={`floating-contact-button ${isExpanded ? 'active' : ''}`}
-            onClick={() => setIsExpanded(!isExpanded)}
-            aria-label="Contact options"
-            title={isExpanded ? 'Close' : 'Get in touch'}
-          >
-            <i className={isExpanded ? 'fas fa-times' : 'fas fa-comment-dots'}></i>
-          </button>
-        </div>
+    <div ref={ref} className={`floating-contact-container ${isVisible ? 'visible' : ''} ${isExpanded ? 'expanded' : ''}`}>
+      {isExpanded && (
+        <ul className="floating-contact-options" id="floating-contact-options">
+          {OPTIONS.map((option, index) => (
+            <li key={option.label} className="floating-contact-option" style={{ animationDelay: `${(OPTIONS.length - 1 - index) * 40}ms` }}>
+              {renderOption(option)}
+            </li>
+          ))}
+        </ul>
       )}
-    </>
+
+      <button
+        type="button"
+        className={`floating-contact-button ${isExpanded ? 'active' : ''}`}
+        onClick={() => setIsExpanded((v) => !v)}
+        aria-expanded={isExpanded}
+        aria-controls="floating-contact-options"
+        tabIndex={isVisible ? undefined : -1}
+      >
+        <i className={isExpanded ? 'fas fa-times' : 'fas fa-comment-dots'} aria-hidden="true"></i>
+        <span className="floating-contact-text">{isExpanded ? 'Close' : "Let's talk"}</span>
+      </button>
+    </div>
   );
 };
 

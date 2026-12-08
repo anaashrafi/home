@@ -1,3 +1,5 @@
+/* Floating "Let's talk" pill with a speed-dial of contact options */
+
 .floating-contact-container {
   position: fixed;
   bottom: 28px;
@@ -6,31 +8,58 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-spring);
+}
+
+.floating-contact-container.visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
 }
 
 .floating-contact-button {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  border: none;
-  color: var(--color-accent-contrast);
-  font-size: 1.3rem;
-  cursor: pointer;
-  box-shadow: var(--shadow-lg);
-  transition: transform var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 0.55rem;
+  height: 52px;
+  padding: 0 1.25rem 0 1.05rem;
+  border-radius: var(--radius-full);
+  background: var(--gradient-brand);
+  color: #fff;
+  border: 1.5px solid var(--color-text);
+  box-shadow: 4px 4px 0 var(--color-text);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out),
+              background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.floating-contact-button i {
+  font-size: 1.05rem;
+  transition: transform var(--duration-base) var(--ease-spring);
 }
 
 .floating-contact-button:hover {
-  transform: scale(1.06);
-  background: var(--color-accent-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--color-text);
+}
+
+.floating-contact-button:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--color-text);
 }
 
 .floating-contact-button.active {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.floating-contact-button.active i {
   transform: rotate(90deg);
 }
 
@@ -38,37 +67,56 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--space-2xs);
-  animation: fade-in var(--duration-fast) var(--ease-out);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .floating-contact-option {
-  animation: scale-in var(--duration-fast) var(--ease-out) backwards;
+  animation: fab-pop 260ms var(--ease-spring) backwards;
+}
+
+@keyframes fab-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.92); }
+  to { opacity: 1; transform: none; }
 }
 
 .floating-contact-link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
   padding: 0.6rem 1rem;
   background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  border: 1.5px solid var(--color-text);
   border-radius: var(--radius-full);
+  box-shadow: 3px 3px 0 var(--color-text);
   color: var(--color-text);
+  font: inherit;
   font-size: var(--fs-sm);
   font-weight: 500;
-  box-shadow: var(--shadow-md);
-  transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   white-space: nowrap;
-}
-
-.floating-contact-link:hover {
-  border-color: var(--option-color, var(--color-accent));
-  color: var(--option-color, var(--color-accent));
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out),
+              background var(--duration-fast) var(--ease-out);
 }
 
 .floating-contact-link i {
-  color: var(--option-color, var(--color-accent));
+  color: var(--color-accent);
+}
+
+.floating-contact-link:hover {
+  background: var(--color-accent-soft);
+  transform: translateX(-4px);
+}
+
+.floating-contact-link:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-contact-option { animation: none; }
 }
 
 @media (max-width: 640px) {
@@ -77,8 +125,24 @@
     right: 18px;
   }
   .floating-contact-button {
-    width: 48px;
     height: 48px;
-    font-size: 1.1rem;
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .floating-contact-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* The navbar already shows "Let's talk" on wide screens; the floating pill is for
+   smaller ones, where that navbar button is hidden (see navbar.css, max-width: 1060px). */
+@media (min-width: 1061px) {
+  .floating-contact-container {
+    display: none;
   }
 }

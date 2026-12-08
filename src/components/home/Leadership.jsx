@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Reveal from "../Reveal";
-import CountUp from "../CountUp";
 
 const PRINCIPLES = [
   { icon: "fas fa-users", title: "Empowerment", desc: "Enabling team members to take ownership and make decisions" },
@@ -10,11 +9,30 @@ const PRINCIPLES = [
   { icon: "fas fa-seedling", title: "Growth", desc: "Investing in continuous learning and development" },
 ];
 
+/*
+  Each item is drawn from the career history in data/profile.js, with the company
+  named as the source. Keep it that way: specific and checkable beats big numbers.
+*/
 const AREAS = [
-  { title: "Team Development", icon: "fas fa-users", description: "Mentoring and developing team members through structured growth programs and personalized coaching.", achievements: ["Mentored 20+ junior developers", "Implemented career development frameworks", "Achieved 95% team retention rate", "Conducted 100+ technical training sessions"] },
-  { title: "Community Building", icon: "fas fa-handshake", description: "Creating inclusive environments that foster collaboration, innovation, and continuous learning.", achievements: ["Led diversity and inclusion initiatives", "Organized 15+ community events", "Built cross-functional collaboration", "Established knowledge sharing programs"] },
-  { title: "Technical Leadership", icon: "fas fa-code-branch", description: "Driving technical excellence through architecture decisions, best practices, and innovation.", achievements: ["Architected scalable solutions", "Established coding standards", "Led technical decision making", "Implemented DevOps best practices"] },
-  { title: "Strategic Vision", icon: "fas fa-lightbulb", description: "Developing and executing strategic initiatives that align with business objectives and drive growth.", achievements: ["Defined technology roadmaps", "Led digital transformation", "Optimized operational efficiency", "Delivered strategic projects"] },
+  { title: "Building Teams", icon: "fas fa-users", description: "Standing up platform and DevSecOps teams, and the practices that keep them healthy.", achievements: [
+    "Built, hired and scaled Platform Engineering and DevSecOps teams (Accenture)",
+    "Team standards, runbooks, on-call and a security-by-default culture (Accenture)",
+    "Onboarding, mentoring and technology training on niche skills (Wipro)",
+  ] },
+  { title: "Mentoring & Coaching", icon: "fas fa-chalkboard-teacher", description: "Growing engineers through real design work rather than slide decks.", achievements: [
+    "Mentoring platform engineers through workshops and design reviews (Australia Post)",
+    "Championing an automation-first culture across delivery teams",
+  ] },
+  { title: "Technical Direction", icon: "fas fa-code-branch", description: "Setting the architectural foundations other teams build on.", achievements: [
+    "Multi-account landing zones on AWS and GCP (Cognizant, Accenture)",
+    "Policy as code with Sentinel and OPA as a delivery standard (Accenture)",
+    "Secure reference architecture for agentic AI on AWS Bedrock (Thoughtworks)",
+  ] },
+  { title: "Strategy & Governance", icon: "fas fa-lightbulb", description: "Connecting business goals to platform roadmaps and guardrails.", achievements: [
+    "DevSecOps and Platform Engineering strategy across enterprise programs (Accenture)",
+    "Platform roadmaps with architecture, product and engineering leadership (Australia Post)",
+    "Multi-cloud and hybrid governance: guardrails, policies and standards (Australia Post)",
+  ] },
 ];
 
 const TABS = [
@@ -37,7 +55,7 @@ const Leadership = () => {
         </div>
 
         {activeTab === "philosophy" && (
-          <div className="grid grid-2" style={{ '--gap': 'var(--space-lg)', alignItems: "start" }}>
+          <div style={{ maxWidth: 760 }}>
             <div className="card card-pad" style={{ padding: "var(--space-lg)" }}>
               <span className="icon-tile"><i className="fas fa-heart"></i></span>
               <h3 style={{ margin: "var(--space-sm) 0 var(--space-2xs)" }}>People-First Approach</h3>
@@ -57,12 +75,6 @@ const Leadership = () => {
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
-              <div className="stat"><span className="stat-number"><CountUp end={95} suffix="%" /></span><span className="stat-label">Team Retention</span></div>
-              <div className="stat"><span className="stat-number"><CountUp end={50} suffix="+" /></span><span className="stat-label">People Mentored</span></div>
-              <div className="stat"><span className="stat-number"><CountUp end={25} suffix="+" /></span><span className="stat-label">Events Organized</span></div>
-              <div className="stat"><span className="stat-number"><CountUp end={15} suffix="+" /></span><span className="stat-label">Years Leading</span></div>
             </div>
           </div>
         )}
@@ -98,15 +110,6 @@ const Leadership = () => {
         <Link to="/experience" className="btn btn-primary">
           Open the timeline <i className="fas fa-arrow-right" aria-hidden="true"></i>
         </Link>
-      </Reveal>
-
-      <Reveal as="section" className="section-sm card card-pad" style={{ padding: "var(--space-lg)", marginTop: "var(--space-lg)" }}>
-        <div className="stat-grid">
-          <div className="stat"><span className="stat-number"><CountUp end={40} suffix="%" /></span><span className="stat-label">Productivity Increase</span></div>
-          <div className="stat"><span className="stat-number"><CountUp end={95} suffix="%" /></span><span className="stat-label">Team Retention</span></div>
-          <div className="stat"><span className="stat-number"><CountUp end={50} suffix="+" /></span><span className="stat-label">People Developed</span></div>
-          <div className="stat"><span className="stat-number"><CountUp end={25} suffix="+" /></span><span className="stat-label">Innovation Projects</span></div>
-        </div>
       </Reveal>
     </div>
   );

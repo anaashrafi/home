@@ -6,7 +6,7 @@ const Interests = React.lazy(() => import("../components/home/Interests"));
 
 const InterestsPage = () => (
   <div>
-    <PageHeader kicker="~/interests" title="Personal Interests" subtitle="What keeps me inspired and balanced after 15+ years in the fast-paced tech industry" />
+    <PageHeader kicker="~/interests" title="Outside Work" subtitle="What I spend time on when I am not building platforms." />
     <Suspense fallback={<LoadingSpinner />}>
       <Interests />
     </Suspense>

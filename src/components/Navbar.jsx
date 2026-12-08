@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { showBlog, FirstName, LastName } from "../editable-stuff/configurations.json";
 import { useTheme } from "../context/ThemeContext";
+import { CONTACT_EMAIL, LINKS } from "../data/profile";
+import { copyWithToast } from "../lib/toast";
 
 const PRIMARY = [
   { to: "/about", label: "About" },
@@ -44,6 +47,27 @@ const useScrollProgress = () => {
   return state;
 };
 
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Theme switch as a circular wipe from the click point (View Transitions API). */
+const toggleWithReveal = (event, toggleTheme) => {
+  if (!document.startViewTransition || prefersReducedMotion()) {
+    toggleTheme();
+    return;
+  }
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = event.clientX || rect.left + rect.width / 2;
+  const y = event.clientY || rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const transition = document.startViewTransition(() => flushSync(toggleTheme));
+  transition.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 600, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" }
+    );
+  }).catch(() => {});
+};
+
 const Navbar = ({ onOpenCommandPalette }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
@@ -51,6 +75,8 @@ const Navbar = ({ onOpenCommandPalette }) => {
   const { resolvedTheme, toggleTheme } = useTheme();
   const location = useLocation();
   const moreRef = useRef(null);
+  const menuBtnRef = useRef(null);
+  const [menuOrigin, setMenuOrigin] = useState({ x: "100%", y: "0px" });
 
   const more = showBlog ? [...MORE, { to: "/blog", label: "Blog", icon: "fas fa-pen-nib", desc: "Writing & notes" }] : MORE;
   const isActive = (to) => (to === "/" ? location.pathname === "/" : location.pathname.startsWith(to));
@@ -66,7 +92,12 @@ const Navbar = ({ onOpenCommandPalette }) => {
     const onDown = (e) => {
       if (moreRef.current && !moreRef.current.contains(e.target)) setIsMoreOpen(false);
     };
-    const onKey = (e) => e.key === "Escape" && setIsMoreOpen(false);
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setIsMoreOpen(false);
+        moreRef.current?.querySelector("button")?.focus();
+      }
+    };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -77,10 +108,46 @@ const Navbar = ({ onOpenCommandPalette }) => {
 
   useEffect(() => {
     document.body.style.overflow = isMenuOpen ? "hidden" : "";
+    if (!isMenuOpen) return () => { document.body.style.overflow = ""; };
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setIsMenuOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
     };
   }, [isMenuOpen]);
+
+  // Arrow keys move between "More" items; opening it from the keyboard focuses the first one.
+  const onMoreKeyDown = (e) => {
+    const items = [...(moreRef.current?.querySelectorAll('[role="menuitem"]') ?? [])];
+    if (!items.length) return;
+    const i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (!isMoreOpen) setIsMoreOpen(true);
+      requestAnimationFrame(() => items[(i + 1) % items.length].focus());
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      requestAnimationFrame(() => items[(i - 1 + items.length) % items.length].focus());
+    } else if (e.key === "Home" && isMoreOpen) {
+      e.preventDefault();
+      items[0].focus();
+    } else if (e.key === "End" && isMoreOpen) {
+      e.preventDefault();
+      items[items.length - 1].focus();
+    }
+  };
+
+  const toggleMenu = () => {
+    const rect = menuBtnRef.current?.getBoundingClientRect();
+    if (rect) setMenuOrigin({ x: `${rect.left + rect.width / 2}px`, y: `${rect.top + rect.height / 2}px` });
+    setIsMenuOpen((v) => !v);
+  };
 
   return (
     <>
@@ -100,24 +167,38 @@ const Navbar = ({ onOpenCommandPalette }) => {
                 {item.label}
               </Link>
             ))}
-            <div className="navbar-more" ref={moreRef}>
+            <div className="navbar-more" ref={moreRef} onKeyDown={onMoreKeyDown}>
               <button
                 type="button"
                 className={`navbar-link ${moreActive ? "active" : ""}`}
                 aria-expanded={isMoreOpen}
                 aria-haspopup="true"
-                onClick={() => setIsMoreOpen((v) => !v)}
+                onClick={(e) => {
+                  setIsMoreOpen((v) => !v);
+                  // Keyboard activation (Enter/Space) reports detail 0: move focus into the menu.
+                  if (e.detail === 0 && !isMoreOpen) {
+                    requestAnimationFrame(() => moreRef.current?.querySelector('[role="menuitem"]')?.focus());
+                  }
+                }}
               >
                 More <i className={`fas fa-chevron-down navbar-more-chev ${isMoreOpen ? "open" : ""}`} aria-hidden="true"></i>
               </button>
               <div className={`navbar-more-menu ${isMoreOpen ? "open" : ""}`} role="menu">
-                {more.map((item) => (
-                  <Link key={item.to} to={item.to} role="menuitem" className={`navbar-more-item ${isActive(item.to) ? "active" : ""}`}>
+                {more.map((item, i) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    role="menuitem"
+                    tabIndex={isMoreOpen ? 0 : -1}
+                    className={`navbar-more-item ${isActive(item.to) ? "active" : ""}`}
+                    style={{ "--i": i }}
+                  >
                     <span className="icon-tile"><i className={item.icon} aria-hidden="true"></i></span>
-                    <span>
+                    <span className="navbar-more-text">
                       <strong>{item.label}</strong>
                       <small>{item.desc}</small>
                     </span>
+                    <i className="fas fa-arrow-right navbar-more-arrow" aria-hidden="true"></i>
                   </Link>
                 ))}
               </div>
@@ -133,7 +214,7 @@ const Navbar = ({ onOpenCommandPalette }) => {
             <button
               type="button"
               className="icon-btn"
-              onClick={toggleTheme}
+              onClick={(e) => toggleWithReveal(e, toggleTheme)}
               aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} mode`}
             >
               <i className={resolvedTheme === "dark" ? "fas fa-sun" : "fas fa-moon"} aria-hidden="true"></i>
@@ -142,9 +223,10 @@ const Navbar = ({ onOpenCommandPalette }) => {
               Let's talk
             </Link>
             <button
+              ref={menuBtnRef}
               type="button"
               className="navbar-menu-btn"
-              onClick={() => setIsMenuOpen((v) => !v)}
+              onClick={toggleMenu}
               aria-expanded={isMenuOpen}
               aria-label="Toggle navigation menu"
             >
@@ -155,19 +237,41 @@ const Navbar = ({ onOpenCommandPalette }) => {
         <div className="navbar-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true"></div>
       </nav>
 
-      <div className={`navbar-mobile ${isMenuOpen ? "open" : ""}`} aria-hidden={!isMenuOpen}>
-        {[{ to: "/", label: "Home" }, ...PRIMARY, ...more, { to: "/contact", label: "Contact" }].map((item, i) => (
-          <Link
-            key={item.to}
-            to={item.to}
+      <div
+        className={`navbar-mobile ${isMenuOpen ? "open" : ""}`}
+        aria-hidden={!isMenuOpen}
+        style={{ "--menu-x": menuOrigin.x, "--menu-y": menuOrigin.y }}
+      >
+        <nav className="navbar-mobile-links" aria-label="Mobile navigation">
+          {[{ to: "/", label: "Home" }, ...PRIMARY, ...more, { to: "/contact", label: "Contact" }].map((item, i) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              tabIndex={isMenuOpen ? 0 : -1}
+              className={`navbar-mobile-link ${isActive(item.to) ? "active" : ""}`}
+              style={{ transitionDelay: isMenuOpen ? `${80 + i * 35}ms` : "0ms" }}
+            >
+              <span><span className="navbar-mobile-index">{String(i + 1).padStart(2, "0")}</span>{item.label}</span>
+              <i className="fas fa-arrow-right" aria-hidden="true"></i>
+            </Link>
+          ))}
+        </nav>
+
+        <div className="navbar-mobile-foot">
+          <span className="navbar-mobile-foot-label">Say hello</span>
+          <button
+            type="button"
+            className="navbar-mobile-email"
             tabIndex={isMenuOpen ? 0 : -1}
-            className={`navbar-mobile-link ${isActive(item.to) ? "active" : ""}`}
-            style={{ transitionDelay: isMenuOpen ? `${i * 35}ms` : "0ms" }}
+            onClick={() => copyWithToast(CONTACT_EMAIL, { message: "Email copied to clipboard", fallbackHref: `mailto:${CONTACT_EMAIL}` })}
           >
-            <span><span className="navbar-mobile-index">0{i + 1}</span>{item.label}</span>
-            <i className="fas fa-arrow-right" aria-hidden="true"></i>
-          </Link>
-        ))}
+            {CONTACT_EMAIL} <i className="far fa-copy" aria-hidden="true"></i>
+          </button>
+          <div className="navbar-mobile-social">
+            <a href={LINKS.github} target="_blank" rel="noopener noreferrer" className="icon-btn" tabIndex={isMenuOpen ? 0 : -1} aria-label="GitHub"><i className="fab fa-github" aria-hidden="true"></i></a>
+            <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="icon-btn" tabIndex={isMenuOpen ? 0 : -1} aria-label="LinkedIn"><i className="fab fa-linkedin" aria-hidden="true"></i></a>
+          </div>
+        </div>
       </div>
     </>
   );

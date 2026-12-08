@@ -28,17 +28,8 @@ const useLocalClock = (timeZone) => {
     return () => clearInterval(id);
   }, []);
   const time = now.toLocaleTimeString("en-AU", { timeZone, hour: "numeric", minute: "2-digit" });
-  const hour = Number(now.toLocaleString("en-AU", { timeZone, hour: "numeric", hourCycle: "h23" }));
   const day = now.toLocaleDateString("en-AU", { timeZone, weekday: "long" });
-  const isWeekend = day === "Saturday" || day === "Sunday";
-  const status = hour >= 9 && hour < 18 && !isWeekend ? "working" : hour >= 7 && hour < 23 ? "around" : "asleep";
-  return { time, day, status };
-};
-
-const STATUS_COPY = {
-  working: { label: "Working hours", tone: "ok" },
-  around: { label: "Probably around", tone: "warn" },
-  asleep: { label: "Likely asleep", tone: "muted" },
+  return { time, day };
 };
 
 const HomePage = () => {
@@ -51,7 +42,6 @@ const HomePage = () => {
     [repos]
   );
   const stars = repos ? repos.reduce((s, r) => s + r.stargazers_count, 0) : 0;
-  const activeCerts = CERTIFICATIONS.filter((c) => c.status === "Active").length;
 
   return (
     <div>
@@ -92,24 +82,21 @@ const HomePage = () => {
           <div className="card bento-tile bento-clock">
             <span className="bento-label"><i className="fas fa-location-dot" aria-hidden="true"></i> {LOCATION.city}</span>
             <span className="bento-clock-time">{clock.time}</span>
-            <span className="bento-muted bento-small">{clock.day}</span>
-            <span className={`bento-status ${STATUS_COPY[clock.status].tone}`}>
-              <span className="bento-status-dot" /> {STATUS_COPY[clock.status].label}
-            </span>
+            <span className="bento-muted bento-small">{clock.day}, local time</span>
           </div>
 
           {/* Numbers */}
           <div className="card bento-tile bento-stats">
             <div className="stat"><span className="stat-number gradient-text"><CountUp end={yearsOfExperience()} suffix="+" /></span><span className="stat-label">Years in tech</span></div>
             <div className="stat"><span className="stat-number gradient-text"><CountUp end={EXPERIENCES.length} /></span><span className="stat-label">Companies</span></div>
-            <div className="stat"><span className="stat-number gradient-text"><CountUp end={50} suffix="+" /></span><span className="stat-label">Workloads assessed</span></div>
-            <div className="stat"><span className="stat-number gradient-text"><CountUp end={activeCerts} /></span><span className="stat-label">Active certs</span></div>
+            <div className="stat"><span className="stat-number gradient-text"><CountUp end={3} /></span><span className="stat-label">Clouds: AWS, GCP, Azure</span></div>
+            <div className="stat"><span className="stat-number gradient-text"><CountUp end={CERTIFICATIONS.length} /></span><span className="stat-label">Certifications earned</span></div>
           </div>
 
           {/* GitHub */}
           <Link to="/projects" className="card card-hover bento-tile bento-gh">
             <div className="spread">
-              <span className="bento-label"><i className="fab fa-github" aria-hidden="true"></i> GitHub, live</span>
+              <span className="bento-label"><i className="fab fa-github" aria-hidden="true"></i> GitHub</span>
               {repos && <span className="bento-muted bento-small">{repos.length} repos{stars > 0 ? ` · ★ ${stars}` : ""}</span>}
             </div>
             {repos ? (
@@ -131,7 +118,7 @@ const HomePage = () => {
           {/* Recent repos */}
           <div className="card bento-tile bento-repos">
             <div className="spread">
-              <span className="bento-label"><span className="pulse-dot" aria-hidden="true"></span> Recently shipped</span>
+              <span className="bento-label">Recent repositories</span>
               <Link to="/projects" className="bento-link">All projects <i className="fas fa-arrow-right" aria-hidden="true"></i></Link>
             </div>
             <ul className="bento-repo-list">
@@ -140,7 +127,7 @@ const HomePage = () => {
                     <li key={r.id}>
                       <a href={r.html_url} target="_blank" rel="noopener noreferrer">
                         <span className="bento-repo-name">{r.name}</span>
-                        <span className="bento-muted bento-small bento-repo-desc">{r.description || `${r.language || "Software"} project`}</span>
+                        {r.description && <span className="bento-muted bento-small bento-repo-desc">{r.description}</span>}
                         <span className="bento-repo-meta">{r.language && <span className="tag">{r.language}</span>}<span className="bento-muted bento-small">{formatRelative(r.pushed_at || r.updated_at)}</span></span>
                       </a>
                     </li>

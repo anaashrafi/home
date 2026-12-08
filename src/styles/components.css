@@ -9,8 +9,8 @@
   padding: 0.75rem 1.35rem;
   font-size: var(--fs-sm);
   font-weight: 600;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  border: 1.5px solid transparent;
   cursor: pointer;
   transition: transform var(--duration-fast) var(--ease-out),
               background var(--duration-fast) var(--ease-out),
@@ -27,38 +27,36 @@
   transform: translateY(0);
 }
 
-.btn {
-  border-radius: var(--radius-full);
-}
-
+/* Primary: flat signal block that "presses" into its printed shadow */
 .btn-primary {
   position: relative;
   background: var(--gradient-brand);
-  background-size: 160% 100%;
-  background-position: 0% 50%;
   color: #ffffff;
-  box-shadow: 0 8px 24px -10px rgba(109, 40, 217, 0.7);
+  border-color: var(--color-text);
+  box-shadow: 3px 3px 0 var(--color-text);
   transition: transform var(--duration-fast) var(--ease-out),
-              background-position var(--duration-slow) var(--ease-out),
-              box-shadow var(--duration-base) var(--ease-out);
+              box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .btn-primary:hover {
-  background-position: 100% 50%;
-  box-shadow: 0 12px 32px -10px rgba(109, 40, 217, 0.85);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--color-text);
+}
+
+.btn-primary:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--color-text);
 }
 
 .btn-secondary {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--color-bg-elevated);
   color: var(--color-text);
-  border-color: var(--color-border-strong);
+  border-color: var(--color-text);
 }
 
 .btn-secondary:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  background: var(--color-text);
+  color: var(--color-bg);
 }
 
 .btn-ghost {
@@ -88,42 +86,45 @@
   transform: none;
 }
 
-/* Cards — glass surface with a gradient edge that lights up on hover */
+/* Cards — soft-brutalist panels: rounded, outlined, a cursor spotlight
+   (--mx/--my set by useSpotlight) and a hard-shadow lift on hover */
 .card {
   position: relative;
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid var(--glass-border);
+  isolation: isolate;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-  transition: transform var(--duration-base) var(--ease-out),
+  transition: transform var(--duration-base) var(--ease-spring),
               box-shadow var(--duration-base) var(--ease-out),
               border-color var(--duration-base) var(--ease-out);
 }
 
-.card-hover::before {
+/* Painted under the content (negative z inside the isolated card) */
+.card::after {
   content: '';
   position: absolute;
-  inset: -1px;
+  inset: 0;
+  z-index: -1;
   border-radius: inherit;
-  padding: 1px;
-  background: var(--gradient-brand);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), var(--spotlight), transparent 70%);
   opacity: 0;
   transition: opacity var(--duration-base) var(--ease-out);
   pointer-events: none;
 }
 
+.card:hover::after {
+  opacity: 1;
+}
+
 .card-hover:hover {
-  transform: translateY(-4px);
+  transform: translate(-2px, -3px);
+  border-color: var(--color-text);
   box-shadow: var(--shadow-lg);
 }
 
-.card-hover:hover::before {
-  opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .card-hover:hover { transform: none; }
 }
 
 .card-pad {
@@ -141,7 +142,8 @@
   display: inline-flex;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
   font-weight: 500;
   padding: 0.25rem 0.6rem;
   border-radius: var(--radius-sm);
@@ -279,7 +281,8 @@
 
 /* Progress bar (skill levels) */
 .progress {
-  height: 6px;
+  height: 8px;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
   background: var(--color-bg-subtle);
   overflow: hidden;
@@ -287,8 +290,8 @@
 
 .progress-fill {
   height: 100%;
-  border-radius: var(--radius-full);
-  background: var(--gradient-brand);
+  border-radius: 0;
+  background: var(--color-accent);
   transition: width 900ms var(--ease-out);
 }
 
@@ -384,7 +387,8 @@
   top: 4px;
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: 0;
+  transform: rotate(45deg);
   background: var(--color-accent);
   border: 3px solid var(--color-bg);
   box-shadow: 0 0 0 1px var(--color-border);
@@ -444,19 +448,28 @@
 .page-header h1 {
   font-size: var(--fs-3xl);
   margin-bottom: var(--space-sm);
-  background: var(--gradient-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-text);
   padding-bottom: 0.08em;
 }
 
+/* Kicker reads like a document section number: ■ 02 / EXPERIENCE */
 .page-header .page-kicker {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
   margin-bottom: var(--space-xs);
+}
+
+.page-header .page-kicker::before {
+  content: '';
+  width: 28px;
+  height: 8px;
+  background: var(--stripes);
 }
 
 .page-header p {
@@ -598,7 +611,8 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--color-accent-soft), var(--color-accent-2-soft));
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent);
   color: var(--color-accent);
   font-size: 1.1rem;
   flex-shrink: 0;

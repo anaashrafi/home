@@ -1,4 +1,4 @@
-/* Floating glass pill navbar with a gradient scroll-progress rail */
+/* Floating ruled header bar with a hazard-striped scroll-progress rail */
 
 .navbar {
   position: fixed;
@@ -11,10 +11,10 @@
   display: flex;
   align-items: center;
   border-radius: var(--radius-full);
-  background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--color-bg-elevated) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1.5px solid var(--color-text);
   overflow: visible;
   transition: box-shadow var(--duration-base) var(--ease-out), top var(--duration-base) var(--ease-out);
 }
@@ -25,12 +25,12 @@
 
 .navbar-progress {
   position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gradient-brand);
+  left: 32px;
+  right: 32px;
+  bottom: -6px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--stripes);
   transform-origin: left center;
   transform: scaleX(0);
   pointer-events: none;
@@ -60,7 +60,7 @@
 .navbar-brand img {
   width: 32px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .navbar-brand-title {
@@ -71,8 +71,10 @@
 
 .navbar-brand-sub {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--color-text-tertiary);
 }
 
@@ -104,20 +106,13 @@
 }
 
 .navbar-link.active {
-  color: var(--color-text);
-  background: var(--color-accent-soft);
+  color: var(--color-bg);
+  background: var(--color-text);
 }
 
-.navbar-link.active::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 3px;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  border-radius: 50%;
-  background: var(--color-accent);
+.navbar-link.active:hover {
+  color: var(--color-bg);
+  background: var(--color-text);
 }
 
 /* "More" dropdown */
@@ -241,8 +236,8 @@
 .cmdk-trigger kbd {
   font-family: var(--font-mono);
   background: var(--color-bg-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   padding: 0.05rem 0.4rem;
   font-size: 0.7rem;
 }

@@ -101,3 +101,8 @@
   padding-top: var(--space-2xs);
   border-top: 1px solid var(--color-border);
 }
+
+.project-desc-empty {
+  color: var(--color-text-tertiary);
+  font-style: italic;
+}

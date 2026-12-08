@@ -8,12 +8,15 @@ import Footer from "./components/home/Footer";
 import LoadingSpinner from "./components/LoadingSpinner";
 import ScrollToTop from "./components/ScrollToTop";
 import FloatingContactButton from "./components/FloatingContactButton";
+import AnnouncementBanner from "./components/AnnouncementBanner";
+import Toaster from "./components/Toaster";
 import CommandPalette from "./components/CommandPalette";
 import ShortcutsModal from "./components/ShortcutsModal";
 import NotFound from "./components/NotFound";
 import { useCommandPalette } from "./hooks/useCommandPalette";
 import { useShortcutsHelp } from "./hooks/useShortcutsHelp";
 import { useAnalytics } from "./hooks/useAnalytics";
+import { useSpotlight } from "./hooks/useSpotlight";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
@@ -31,6 +34,7 @@ const PageWrapper = ({ children }) => <main id="main-content" className="main-co
 
 const AppRouter = () => {
   useAnalytics();
+  useSpotlight();
   const commandPalette = useCommandPalette();
   const shortcutsHelp = useShortcutsHelp();
 
@@ -45,8 +49,10 @@ const AppRouter = () => {
   return (
     <div className="App">
       <ScrollToTop />
+      <AnnouncementBanner />
       {showNavigationbar && <Navbar onOpenCommandPalette={commandPalette.open} />}
       <FloatingContactButton />
+      <Toaster />
       <CommandPalette isOpen={commandPalette.isOpen} onClose={commandPalette.close} onOpenShortcuts={shortcutsHelp.open} />
       <ShortcutsModal isOpen={shortcutsHelp.isOpen} onClose={shortcutsHelp.close} />
 

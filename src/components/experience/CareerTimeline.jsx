@@ -44,7 +44,7 @@ const CareerTimeline = () => {
             <button
               key={e.id}
               className={`tenure-seg ${matches(e) ? "" : "dim"} ${e.end ? "" : "current"}`}
-              style={{ flexGrow: e.months, "--seg": e.color }}
+              style={{ flexGrow: e.months }}
               onClick={() => jumpTo(e.id)}
               title={`${e.company} · ${formatTenure(e.months)}`}
             >
@@ -82,7 +82,6 @@ const CareerTimeline = () => {
               key={e.id}
               ref={(el) => { itemRefs.current[e.id] = el; }}
               className={`ct-item ${isMatch ? "" : "dim"} ${e.end ? "" : "current"}`}
-              style={{ "--brand": e.color }}
             >
               <div className="ct-rail" aria-hidden="true">
                 <span className="ct-node" />
@@ -97,7 +96,7 @@ const CareerTimeline = () => {
                   <span className="ct-head-text">
                     <span className="ct-company">
                       {e.company}
-                      {!e.end && <span className="badge badge-success" style={{ marginLeft: 8 }}><span className="pulse-dot" /> Current</span>}
+                      {!e.end && <span className="badge badge-success" style={{ marginLeft: 8 }}>Current</span>}
                     </span>
                     <span className="ct-role">{e.position}</span>
                     <span className="ct-dates">{e.duration} · {e.department}</span>

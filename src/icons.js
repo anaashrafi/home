@@ -21,7 +21,7 @@ import {
   faSun, faTerminal, faThLarge, faTimes, faTriangleExclamation, faUserCircle, faUsers,
   faUsersCog, faUtensils,
 } from "@fortawesome/free-solid-svg-icons";
-import { faAws, faFacebook, faGithub, faGoogle, faInstagram, faLinkedin } from "@fortawesome/free-brands-svg-icons";
+import { faAws, faGithub, faGoogle, faLinkedin } from "@fortawesome/free-brands-svg-icons";
 import { faCopy as farCopy } from "@fortawesome/free-regular-svg-icons";
 
 const SOLID = [
@@ -37,7 +37,7 @@ const SOLID = [
   faSun, faTerminal, faThLarge, faTimes, faTriangleExclamation, faUserCircle, faUsers,
   faUsersCog, faUtensils,
 ];
-const BRANDS = [faAws, faFacebook, faGithub, faGoogle, faInstagram, faLinkedin];
+const BRANDS = [faAws, faGithub, faGoogle, faLinkedin];
 const REGULAR = [farCopy];
 
 // Index every definition under its canonical name and its aliases (e.g. "home" → house).

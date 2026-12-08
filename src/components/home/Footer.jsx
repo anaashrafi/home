@@ -1,5 +1,6 @@
 import React from "react";
-import useVisitorCounter from "../../hooks/useVisitorCounter";
+import { CONTACT_EMAIL } from "../../data/profile";
+import { copyWithToast } from "../../lib/toast";
 
 const SOCIAL_LINKS = [
   { name: "GitHub", url: "https://github.com/anuu1989", icon: "fab fa-github" },
@@ -8,16 +9,24 @@ const SOCIAL_LINKS = [
 ];
 
 const Footer = () => {
-  const { visitorCount, isLoading } = useVisitorCounter();
-
   return (
     <footer className="footer">
       <div className="container">
         <div className="footer-top">
-          <a href="mailto:anuragvaidhya786@gmail.com" className="footer-email">
-            <i className="fas fa-envelope" aria-hidden="true"></i>
-            anuragvaidhya786@gmail.com
-          </a>
+          <div className="footer-email-row">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="footer-email">
+              <i className="fas fa-envelope" aria-hidden="true"></i>
+              {CONTACT_EMAIL}
+            </a>
+            <button
+              type="button"
+              className="copy-chip"
+              onClick={() => copyWithToast(CONTACT_EMAIL, { message: "Email copied to clipboard" })}
+              aria-label="Copy email address"
+            >
+              <i className="far fa-copy" aria-hidden="true"></i> Copy
+            </button>
+          </div>
           <div className="footer-social">
             {SOCIAL_LINKS.map((social) => (
               <a
@@ -44,10 +53,6 @@ const Footer = () => {
           </div>
 
           <div className="footer-meta">
-            <span className="visitor-counter">
-              <i className="fas fa-users" aria-hidden="true"></i>
-              {isLoading ? "..." : `${visitorCount} visitors`}
-            </span>
             <span>&copy; {new Date().getFullYear()} Anurag Vaidhya. All rights reserved.</span>
           </div>
         </div>

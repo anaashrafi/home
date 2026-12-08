@@ -4,7 +4,8 @@ import Reveal from '../Reveal';
 import CountUp from '../CountUp';
 import { gitHubUsername } from '../../editable-stuff/configurations.json';
 import { fetchRepos } from '../../hooks/useGitHub';
-import { SUMMARY, FOCUS_AREAS, CERTIFICATIONS, yearsOfExperience } from '../../data/profile';
+import { SUMMARY, FOCUS_AREAS, CERTIFICATIONS, CONTACT_EMAIL, yearsOfExperience } from '../../data/profile';
+import { copyWithToast } from '../../lib/toast';
 
 const TIME_ZONE = 'Australia/Melbourne';
 
@@ -34,7 +35,6 @@ const COMPETENCIES = [
 
 const AboutSection = () => {
   const [localTime, setLocalTime] = useState(formatLocalTime);
-  const [copied, setCopied] = useState(false);
   const [gh, setGh] = useState(null);
 
   useEffect(() => {
@@ -55,12 +55,8 @@ const AboutSection = () => {
     return () => { cancelled = true; };
   }, []);
 
-  const copyEmail = () => {
-    navigator.clipboard.writeText('anuragvaidhya786@gmail.com').then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
+  const copyEmail = () =>
+    copyWithToast(CONTACT_EMAIL, { message: 'Email copied to clipboard', fallbackHref: `mailto:${CONTACT_EMAIL}` });
 
   return (
   <div className="container">
@@ -83,10 +79,7 @@ const AboutSection = () => {
 
           <div className="cluster" style={{ '--gap': 'var(--space-sm)', marginTop: 'var(--space-2xs)', fontSize: 'var(--fs-sm)', color: 'var(--color-text-tertiary)' }}>
             <span><i className="fas fa-map-marker-alt" aria-hidden="true"></i> Melbourne, Australia</span>
-            <span className="cluster" style={{ '--gap': '0.4rem' }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--color-success)', display: 'inline-block' }}></span>
-              {localTime} local time &middot; open to opportunities
-            </span>
+            <span>{localTime} local time</span>
           </div>
 
           <div className="stat-grid" style={{ margin: 'var(--space-md) 0' }}>
@@ -103,7 +96,7 @@ const AboutSection = () => {
               <i className="fas fa-download" aria-hidden="true"></i> Resume
             </a>
             <button type="button" className="btn btn-ghost" onClick={copyEmail}>
-              <i className={copied ? 'fas fa-check' : 'far fa-copy'} aria-hidden="true"></i> {copied ? 'Copied!' : 'Copy email'}
+              <i className="far fa-copy" aria-hidden="true"></i> Copy email
             </button>
           </div>
         </div>
@@ -156,18 +149,15 @@ const AboutSection = () => {
     {gh && (
       <Reveal as="section" className="section-sm card card-pad" style={{ padding: 'var(--space-lg)' }}>
         <div className="spread" style={{ marginBottom: 'var(--space-md)', flexWrap: 'wrap' }}>
-          <span className="cluster" style={{ '--gap': '0.5rem' }}>
-            <span className="pulse-dot"></span>
-            <span className="section-kicker" style={{ marginBottom: 0 }}>Live from GitHub</span>
-          </span>
+          <span className="section-kicker" style={{ marginBottom: 0 }}>From GitHub</span>
           <a href={`https://github.com/${gitHubUsername}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
             @{gitHubUsername} <i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
           </a>
         </div>
         <div className="stat-grid">
           <div className="stat">
-            <span className="stat-number"><CountUp end={gh.repoCount} suffix="+" /></span>
-            <span className="stat-label">Public Repos</span>
+            <span className="stat-number"><CountUp end={gh.repoCount} /></span>
+            <span className="stat-label">Repositories</span>
           </div>
           {gh.stars > 0 && (
             <div className="stat">
@@ -188,7 +178,7 @@ const AboutSection = () => {
     <Reveal as="section" className="section-sm contact-cta card">
       <h2 className="section-title">Let's Connect</h2>
       <p style={{ color: 'var(--color-text-secondary)', marginBottom: 'var(--space-md)' }}>
-        Always open to discussing technology, leadership, and opportunities to create impact together.
+        Happy to talk cloud platforms, governance and DevSecOps.
       </p>
       <div className="cluster" style={{ justifyContent: 'center' }}>
         <Link to="/contact" className="btn btn-primary"><i className="fas fa-envelope" aria-hidden="true"></i> Get In Touch</Link>

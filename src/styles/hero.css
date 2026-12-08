@@ -2,6 +2,97 @@
   padding: calc(var(--nav-height) + var(--space-xl)) 0 var(--space-lg);
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+}
+
+/* Grainy glow: two static color fields behind the hero, roughened by the
+   body grain layer. Placed behind the terminal so the name stays crisp ink. */
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -10%;
+  right: -12%;
+  width: min(820px, 80vw);
+  aspect-ratio: 1;
+  background:
+    radial-gradient(closest-side at 38% 42%, var(--glow-1), transparent),
+    radial-gradient(closest-side at 66% 64%, var(--glow-2), transparent);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.hero-inner {
+  position: relative;
+}
+
+/* Rotating sticker badge (links to /contact) */
+.hero-sticker {
+  position: absolute;
+  top: 3.25rem;
+  right: 4%;
+  z-index: 2;
+  width: 124px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  border: 1.5px solid var(--color-text);
+  box-shadow: 3px 3px 0 var(--color-text);
+  transform: rotate(-8deg);
+  transition: transform var(--duration-base) var(--ease-spring), box-shadow var(--duration-base) var(--ease-out);
+}
+
+.hero-sticker > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: sticker-spin 16s linear infinite;
+}
+
+.hero-sticker text {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: currentColor;
+}
+
+.hero-sticker-arrow {
+  color: var(--color-accent);
+  font-size: 1.35rem;
+  transform: rotate(-45deg);
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.hero-sticker:hover {
+  transform: rotate(0deg) scale(1.06);
+  box-shadow: 6px 6px 0 var(--color-text);
+}
+
+.hero-sticker:hover .hero-sticker-arrow {
+  transform: rotate(0deg);
+}
+
+@keyframes sticker-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-sticker > svg { animation: none; }
+}
+
+@media (max-width: 960px) {
+  .hero-sticker { top: 3rem; right: 0; width: 104px; height: 104px; }
+}
+
+@media (max-width: 520px) {
+  .hero-sticker { top: 4.25rem; width: 88px; height: 88px; }
+  .hero-sticker text { font-size: 12px; }
+  .hero-sticker-arrow { font-size: 1.05rem; }
 }
 
 .hero-grid {
@@ -21,27 +112,37 @@
   gap: var(--space-2xs);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: var(--color-text-secondary);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  padding: 0.45rem 0.9rem 0.45rem 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-text);
+  padding: 0.4rem 0.85rem 0.4rem 0.7rem;
   border-radius: var(--radius-full);
   margin-bottom: var(--space-md);
 }
 
 .hero-title {
   font-size: var(--fs-hero);
+  font-weight: 600;
   line-height: 0.92;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.035em;
   margin-bottom: var(--space-md);
 }
 
 .hero-title-line {
   display: block;
+  width: fit-content;
   padding-bottom: 0.06em;
+  font-variation-settings: 'SOFT' 30, 'WONK' 0;
   animation: hero-rise 900ms var(--ease-out) both;
+  transition: font-variation-settings 500ms var(--ease-out), font-weight 500ms var(--ease-out);
+}
+
+/* Variable-font flex: the name goes soft and wonky under the cursor */
+.hero-title-line:hover {
+  font-weight: 700;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
 }
 
 .hero-title-line:nth-child(2) {
@@ -49,8 +150,8 @@
 }
 
 @keyframes hero-rise {
-  from { opacity: 0; transform: translateY(0.4em); filter: blur(8px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  from { opacity: 0; transform: translateY(0.35em); clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 -10% 0); }
 }
 
 .hero-lede {
@@ -76,10 +177,11 @@
   gap: 0.45rem;
   padding: 0.4rem 0.8rem;
   border-radius: var(--radius-full);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
   color: var(--color-text);
 }
 
@@ -88,13 +190,13 @@
 }
 
 .hero-focus li:first-child {
-  background: var(--gradient-brand);
-  border-color: transparent;
-  color: #fff;
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
 }
 
 .hero-focus li:first-child i {
-  color: #fff;
+  color: var(--color-accent);
 }
 
 .hero-lede strong {
@@ -136,25 +238,42 @@
 .hero-terminal-wrap {
   position: relative;
   min-width: 0;
+  isolation: isolate;
+  margin-bottom: calc(14px + var(--space-lg));
 }
 
+/* Offset hazard plate behind the terminal — replaces the blurred glow */
 .hero-terminal-wrap::before {
   content: '';
   position: absolute;
-  inset: 8% -4% -6% 6%;
-  background: var(--gradient-brand);
-  filter: blur(60px);
-  opacity: 0.35;
+  inset: 14px -14px -14px 14px;
+  background: var(--stripes);
+  border: 1px solid var(--color-accent);
   border-radius: var(--radius-lg);
+  opacity: 0.32;
   z-index: -1;
 }
 
+/* Spec label pinned under the terminal, like a figure caption */
+.hero-terminal-wrap::after {
+  content: 'FIG. 01 — LIVE SHELL / TYPE HELP';
+  position: absolute;
+  left: 0;
+  top: calc(100% + 14px + var(--space-xs));
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-tertiary);
+}
+
 .term {
-  background: #0d0b16;
-  color: #e9e6f7;
-  border: 1px solid rgba(167, 139, 250, 0.22);
+  position: relative;
+  background: #14130f;
+  color: #ece6d6;
+  border: 1px solid #000;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: none;
   overflow: hidden;
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -166,8 +285,8 @@
   align-items: center;
   gap: var(--space-xs);
   padding: 0.7rem 0.95rem;
-  background: rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: #1d1b16;
+  border-bottom: 1px solid #2e2b23;
 }
 
 .term-dots {
@@ -176,26 +295,25 @@
 }
 
 .term-dots span {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #4a463a;
 }
 
-.term-dots span:nth-child(1) { background: #ff5f57; }
-.term-dots span:nth-child(2) { background: #febc2e; }
-.term-dots span:nth-child(3) { background: #28c840; }
+.term-dots span:nth-child(1) { background: #ff8a4c; border-color: #ff8a4c; }
 
 .term-title {
   flex: 1;
   text-align: center;
-  color: #8a86a0;
+  color: #918a76;
   font-size: 0.72rem;
+  letter-spacing: 0.04em;
 }
 
 .term-badge {
   font-size: 0.65rem;
-  color: #67e8f9;
-  border: 1px solid rgba(103, 232, 249, 0.35);
+  color: #f2b84b;
+  border: 1px solid rgba(242, 184, 75, 0.4);
   padding: 0.1rem 0.45rem;
   border-radius: var(--radius-full);
 }
@@ -207,7 +325,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  scrollbar-color: #363246 transparent;
+  scrollbar-color: #4a463a transparent;
 }
 
 .term-entry {
@@ -217,35 +335,35 @@
 }
 
 .term-line {
-  color: #e9e6f7;
+  color: #ece6d6;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .term-prompt {
-  color: #a78bfa;
+  color: #ff8a4c;
   font-weight: 600;
 }
 
 .term-out {
-  color: #d6d2ea;
+  color: #d9d1bf;
   line-height: 1.55;
   animation: term-in 220ms var(--ease-out) both;
 }
 
-.term-dim { color: #8a86a0; }
-.term-ok { color: #4ade80; }
-.term-err { color: #fca5a5; }
-.term-accent { color: #67e8f9; }
-.term-cmd { color: #c4b5fd; }
-.term-dir { color: #67e8f9; }
-.term-skill { color: #e9e6f7; }
-.term-hint { color: #8a86a0; font-style: italic; }
+.term-dim { color: #918a76; }
+.term-ok { color: #a3d977; }
+.term-err { color: #ff8f8f; }
+.term-accent { color: #f2b84b; }
+.term-cmd { color: #ffab7d; }
+.term-dir { color: #93b4ff; }
+.term-skill { color: #ece6d6; }
+.term-hint { color: #918a76; font-style: italic; }
 
 .term-link {
-  color: #67e8f9;
+  color: #f2b84b;
   text-decoration: underline;
-  text-decoration-color: rgba(103, 232, 249, 0.35);
+  text-decoration-color: rgba(242, 184, 75, 0.4);
   text-underline-offset: 3px;
 }
 
@@ -258,13 +376,10 @@
 }
 
 .term-bar-fill {
-  background: linear-gradient(90deg, #a78bfa, #67e8f9);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #ff8a4c;
 }
 
-.term-bar-empty { color: #2d2a3b; }
+.term-bar-empty { color: #3a372e; }
 
 .term-help > div {
   line-height: 1.6;
@@ -283,12 +398,12 @@
   border: none;
   color: #ffffff;
   font: inherit;
-  caret-color: #a78bfa;
+  caret-color: #ff8a4c;
   padding: 0;
 }
 
 .term-input::placeholder {
-  color: #4b4763;
+  color: #5c5748;
 }
 
 .term-input:focus {
@@ -299,7 +414,7 @@
   display: inline-block;
   width: 7px;
   height: 1em;
-  background: #a78bfa;
+  background: #ff8a4c;
   margin-left: 2px;
   vertical-align: -0.15em;
   animation: caret-blink 1s steps(1) infinite;
@@ -343,14 +458,28 @@
   align-items: center;
   font-family: var(--font-display);
   font-size: var(--fs-lg);
-  font-weight: 600;
+  font-style: italic;
+  font-weight: 400;
   color: var(--color-text-tertiary);
   white-space: nowrap;
 }
 
+/* Alternate italic serif with uppercase mono for an editorial rhythm */
+.marquee-item:nth-child(even) {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+}
+
 .marquee-sep {
   margin: 0 var(--space-md);
-  font-size: 0.7em;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.8em;
   color: var(--color-accent);
 }
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Reveal from '../Reveal';
-import { gitHubUsername } from '../../editable-stuff/configurations.json';
 import { fetchRepos, LANGUAGE_COLORS } from '../../hooks/useGitHub';
 
 const CATEGORY_DEFS = [
@@ -16,12 +15,16 @@ const ProjectCard = ({ project }) => (
   <div className="card card-hover project-card">
     <div className="project-card-top">
       <h3>{project.name}</h3>
-      <span className="cluster" style={{ '--gap': '0.6rem', fontSize: 'var(--fs-xs)', color: 'var(--color-text-tertiary)' }}>
-        <span><i className="fas fa-star" aria-hidden="true"></i> {project.stargazers_count}</span>
-        <span><i className="fas fa-code-branch" aria-hidden="true"></i> {project.forks_count}</span>
-      </span>
+      {(project.stargazers_count > 0 || project.forks_count > 0) && (
+        <span className="cluster" style={{ '--gap': '0.6rem', fontSize: 'var(--fs-xs)', color: 'var(--color-text-tertiary)' }}>
+          {project.stargazers_count > 0 && <span><i className="fas fa-star" aria-hidden="true"></i> {project.stargazers_count}</span>}
+          {project.forks_count > 0 && <span><i className="fas fa-code-branch" aria-hidden="true"></i> {project.forks_count}</span>}
+        </span>
+      )}
     </div>
-    <p className="project-desc">{project.description}</p>
+    {project.description
+      ? <p className="project-desc">{project.description}</p>
+      : <p className="project-desc project-desc-empty">No description yet.</p>}
     {project.topics?.length > 0 && (
       <div className="tag-list">
         {project.topics.slice(0, 4).map((t) => <span key={t} className="tag">{t}</span>)}
@@ -48,7 +51,7 @@ const ProjectCard = ({ project }) => (
 );
 
 const TABS = [
-  { id: 'featured', icon: 'fas fa-star', label: 'Featured' },
+  { id: 'featured', icon: 'fas fa-clock-rotate-left', label: 'Recent' },
   { id: 'all', icon: 'fab fa-github', label: 'All Repos' },
   { id: 'categories', icon: 'fas fa-th-large', label: 'Categories' },
 ];
@@ -69,7 +72,7 @@ const PortfolioSection = () => {
         setProjects(
           repos.slice(0, 30).map((r) => ({
             id: r.id, name: r.name,
-            description: r.description || `A ${r.language || 'software'} project by ${gitHubUsername}`,
+            description: r.description || '',
             html_url: r.html_url, homepage: r.homepage, language: r.language,
             stargazers_count: r.stargazers_count, forks_count: r.forks_count,
             updated_at: r.pushed_at || r.updated_at, topics: r.topics || [],

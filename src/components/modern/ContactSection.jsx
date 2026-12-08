@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Reveal from '../Reveal';
 import { web3formsAccessKey } from '../../editable-stuff/configurations.json';
 import { CONTACT_EMAIL, LINKS, LOCATION } from '../../data/profile';
+import { copyWithToast } from '../../lib/toast';
 
 const MAX_MESSAGE = 1000;
 const MIN_MESSAGE = 20;
@@ -58,7 +59,6 @@ const ContactSection = () => {
   const [formData, setFormData] = useState(loadDraft);
   const [touched, setTouched] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | success | error
-  const [toast, setToast] = useState(null);
   const [botcheck, setBotcheck] = useState(false);
 
   const errors = validate(formData);
@@ -74,24 +74,12 @@ const ContactSection = () => {
     }
   }, [formData, status]);
 
-  useEffect(() => {
-    if (!toast) return undefined;
-    const id = setTimeout(() => setToast(null), 2200);
-    return () => clearTimeout(id);
-  }, [toast]);
-
   const setField = (name, value) => setFormData((d) => ({ ...d, [name]: value }));
   const handleChange = (e) => setField(e.target.name, e.target.value);
   const handleBlur = (e) => setTouched((t) => ({ ...t, [e.target.name]: true }));
 
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
-      setToast('Email copied to clipboard');
-    } catch {
-      window.location.href = `mailto:${CONTACT_EMAIL}`;
-    }
-  };
+  const copyEmail = () =>
+    copyWithToast(CONTACT_EMAIL, { message: 'Email copied to clipboard', fallbackHref: `mailto:${CONTACT_EMAIL}` });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -277,10 +265,6 @@ const ContactSection = () => {
           )}
         </div>
       </Reveal>
-
-      <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite">
-        <i className="fas fa-check-circle" aria-hidden="true"></i> {toast}
-      </div>
     </div>
   );
 };

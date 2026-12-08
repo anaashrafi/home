@@ -1,6 +1,5 @@
 import React from "react";
 import Reveal from "../Reveal";
-import CountUp from "../CountUp";
 
 const INTERESTS = [
   {
@@ -12,28 +11,19 @@ const INTERESTS = [
   {
     title: "Continuous Learning", icon: "fas fa-graduation-cap",
     description: "Always exploring new technologies, industry trends, and best practices to stay at the forefront of innovation.",
-    details: ["Regular reading of tech publications and research papers", "Attending conferences and webinars", "Hands-on experimentation with emerging technologies", "Contributing to open-source projects and communities"],
+    details: ["Regular reading of tech publications and research papers", "Attending conferences and webinars", "Hands-on experimentation with emerging technologies", "Building small tools and experiments on GitHub"],
     link: { text: "InfoQ", url: "https://www.infoq.com" },
   },
   {
     title: "Travel & Culture", icon: "fas fa-globe-americas",
     description: "Exploring diverse cultures and destinations to gain new perspectives and broaden understanding of the world.",
-    details: ["Visited 5+ countries across different continents", "Cultural immersion and local cuisine exploration", "Photography and travel documentation", "Planning future adventures and destinations"],
-    stat: "5+ Countries Visited",
+    details: ["Cultural immersion and local cuisine exploration", "Photography and travel documentation", "Planning future adventures and destinations"],
   },
   {
     title: "Culinary Arts", icon: "fas fa-utensils",
     description: "Experimenting with international cuisines and cooking techniques as a creative outlet and social activity.",
     details: ["International cuisine experimentation", "Hosting dinner parties and cooking for friends", "Learning traditional cooking techniques", "Exploring the intersection of food and culture"],
-    stat: "15+ Cuisines Mastered",
   },
-];
-
-const VALUES = [
-  { value: "Growth Mindset", icon: "fas fa-seedling", description: "Embracing challenges as opportunities to learn and improve" },
-  { value: "Work-Life Balance", icon: "fas fa-balance-scale", description: "Maintaining harmony between professional excellence and personal fulfillment" },
-  { value: "Community Impact", icon: "fas fa-hands-helping", description: "Contributing positively to communities through knowledge sharing and mentorship" },
-  { value: "Innovation", icon: "fas fa-lightbulb", description: "Constantly seeking creative solutions and new approaches to challenges" },
 ];
 
 const Interests = () => (
@@ -65,40 +55,6 @@ const Interests = () => (
       </div>
     </Reveal>
 
-    <Reveal as="section" className="section-sm">
-      <div className="section-header centered">
-        <span className="section-kicker">Values</span>
-        <h2 className="section-title">Core Values</h2>
-      </div>
-      <div className="grid grid-4">
-        {VALUES.map((v) => (
-          <div key={v.value} className="card card-pad" style={{ textAlign: "center" }}>
-            <i className={v.icon} style={{ color: "var(--color-accent)", fontSize: "1.4rem" }} aria-hidden="true"></i>
-            <h3 style={{ fontSize: "var(--fs-sm)", margin: "var(--space-2xs) 0" }}>{v.value}</h3>
-            <p style={{ fontSize: "var(--fs-xs)", color: "var(--color-text-secondary)" }}>{v.description}</p>
-          </div>
-        ))}
-      </div>
-    </Reveal>
-
-    <Reveal as="section" className="section-sm">
-      <div className="quote">
-        <p className="quote-text">
-          "The best way to predict the future is to create it. Whether in technology or life,
-          I believe in continuous learning, meaningful connections, and making a positive impact."
-        </p>
-        <p className="quote-author">&mdash; Personal Philosophy</p>
-      </div>
-    </Reveal>
-
-    <Reveal as="section" className="section-sm card card-pad" style={{ padding: "var(--space-lg)" }}>
-      <div className="stat-grid">
-        <div className="stat"><span className="stat-number"><CountUp end={50} suffix="+" /></span><span className="stat-label">Books Read Annually</span></div>
-        <div className="stat"><span className="stat-number"><CountUp end={1000} suffix="+" /></span><span className="stat-label">Travel Photos</span></div>
-        <div className="stat"><span className="stat-number"><CountUp end={15} suffix="+" /></span><span className="stat-label">Cuisines Explored</span></div>
-        <div className="stat"><span className="stat-number"><CountUp end={5} suffix="+" /></span><span className="stat-label">Years Fitness Journey</span></div>
-      </div>
-    </Reveal>
   </div>
 );
 

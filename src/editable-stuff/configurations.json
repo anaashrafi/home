@@ -15,28 +15,12 @@
     },
     {
       "id": 1,
-      "image": "fa-facebook",
-      "url": "https://www.facebook.com/anurag.vaidhya",
-      "style": "socialicons"
-    },
-    {
-      "id": 2,
-      "image": "fa-instagram",
-      "url": "https://www.instagram.com/anuuu89/",
-      "style": "socialicons"
-    },
-    {
-      "id": 3,
       "image": "fa-linkedin",
       "url": "https://www.linkedin.com/in/anurag-vaidhya-47b93222",
       "style": "socialicons"
     }
   ],
   "aboutHeading": "About Me",
-  "showInstaProfilePic": false,
-  "instaLink": "https://www.instagram.com/",
-  "instaUsername": "anuuu89",
-  "instaQuerry": "/?__a=1",
   "aboutDescription": "Designing, automating, and securing enterprise-scale cloud platforms. Proven record engineering future-proof platforms on AWS and OpenShift, driving Terraform-based IaC at scale, and embedding security and governance into every delivery layer, including secure platforms for generative AI and agentic workloads on AWS Bedrock. Expert at translating strategic goals into actionable engineering outcomes — coaching teams, championing automation-first culture, and aligning platform capability with business objectives across complex enterprise environments.",
   "projectHeading": "Recent Projects",
   "gitHubLink": "https://api.github.com/users/",

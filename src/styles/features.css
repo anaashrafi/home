@@ -200,9 +200,10 @@
   position: relative;
   justify-content: center;
   border-radius: var(--radius-md);
-  background: var(--gradient-brand);
-  color: #fff;
-  box-shadow: var(--shadow-glow);
+  background: var(--color-bg-elevated);
+  border: 1.5px solid var(--color-text);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
   transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
 }
 
@@ -234,7 +235,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--gradient-brand);
+  color: #fff;
   transition: transform var(--duration-base) var(--ease-spring);
 }
 
@@ -554,10 +556,10 @@
 .tenure-seg {
   position: relative;
   min-width: 28px;
-  border: none;
-  border-radius: 8px;
-  background: var(--seg);
-  color: #fff;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
   cursor: pointer;
   overflow: hidden;
   transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-base), filter var(--duration-base);
@@ -572,17 +574,11 @@
   filter: grayscale(1);
 }
 
-.tenure-seg.current::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  animation: seg-shine 2.4s ease-in-out infinite;
-}
-
-@keyframes seg-shine {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(100%); }
+/* Only the current role carries the accent; past roles stay neutral */
+.tenure-seg.current {
+  background: var(--gradient-brand);
+  border-color: var(--color-text);
+  color: #fff;
 }
 
 .tenure-seg-label {
@@ -590,7 +586,6 @@
   font-weight: 700;
   white-space: nowrap;
   padding: 0 6px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .tenure-years {
@@ -690,6 +685,14 @@
   background: linear-gradient(var(--color-accent), var(--color-border));
 }
 
+.ct-item {
+  --brand: var(--color-border-strong);
+}
+
+.ct-item.current {
+  --brand: var(--color-accent);
+}
+
 .ct-node {
   position: relative;
   z-index: 1;
@@ -702,7 +705,7 @@
 }
 
 .ct-item.current .ct-node {
-  box-shadow: 0 0 0 4px var(--color-bg), 0 0 0 6px var(--brand), 0 0 18px 4px var(--brand);
+  box-shadow: 0 0 0 4px var(--color-bg), 0 0 0 6px var(--brand);
 }
 
 .ct-card {
@@ -915,17 +918,14 @@
   gap: var(--space-xs);
   padding: var(--space-md);
   border-radius: var(--radius-md);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
 }
 
+/* The #1 focus is marked by a tint and an ink edge, not a solid fill */
 .focus-primary {
-  background: var(--gradient-brand);
-  border-color: transparent;
-  color: #fff;
-  box-shadow: var(--shadow-glow);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
 }
 
 .focus-rank {
@@ -937,7 +937,7 @@
   color: var(--color-text-tertiary);
 }
 
-.focus-primary .focus-rank { color: rgba(255, 255, 255, 0.75); }
+.focus-primary .focus-rank { color: var(--color-accent); }
 
 .focus-icon {
   width: 40px;
@@ -950,8 +950,8 @@
 }
 
 .focus-primary .focus-icon {
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
 }
 
 .focus-body strong {
@@ -978,14 +978,12 @@
 }
 
 .focus-primary .focus-chip {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  background: var(--color-bg-elevated);
 }
 
 .focus-primary .focus-chip-lead {
-  background: #fff;
-  color: #4c1d95;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
   font-weight: 700;
 }
 

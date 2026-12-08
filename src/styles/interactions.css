@@ -1,0 +1,431 @@
+/*
+  Interaction layer: announcement banner, toasts, menus, press feedback and the
+  theme-switch reveal. Loaded after features.css so it can refine earlier rules.
+*/
+
+:root {
+  --banner-h: 38px;
+}
+
+/* ---------- Press feedback: everything clickable gives under the finger ---------- */
+.btn:not(.btn-primary):active,
+.icon-btn:active,
+.navbar-link:active,
+.cmdk-trigger:active,
+.navbar-menu-btn:active,
+.segmented button:active,
+.tab-btn:active,
+.copy-chip:active,
+.announce-close:active {
+  transform: scale(0.95);
+  transition-duration: 60ms;
+}
+
+/* ---------- Announcement banner ---------- */
+.announce {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--banner-h);
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  transition: transform 380ms var(--ease-out);
+}
+
+/* Hazard rail along the bottom edge */
+.announce::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--stripes);
+}
+
+.announce.tucked,
+body:has(.navbar-mobile.open) .announce {
+  transform: translateY(-100%);
+}
+
+.announce-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+  max-width: var(--container-max);
+  padding: 0 3.25rem 3px;
+}
+
+.announce-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  padding: 0.12rem 0.55rem 0.12rem 0.4rem;
+  border-radius: var(--radius-full);
+  background: var(--gradient-brand);
+  color: #fff;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.68rem;
+}
+
+.announce-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.88;
+}
+
+.announce-short {
+  display: none;
+}
+
+.announce-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.announce-cta i {
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.announce-cta:hover i {
+  transform: translateX(4px);
+}
+
+.announce-close {
+  position: absolute;
+  right: 10px;
+  top: calc(50% - 1.5px);
+  translate: 0 -50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity var(--duration-fast), background var(--duration-fast), transform var(--duration-fast);
+}
+
+.announce-close:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--color-bg) 14%, transparent);
+}
+
+.announce :focus-visible {
+  outline-color: var(--color-accent);
+}
+
+/* Navbar drops below the banner while it is showing (not while the mobile menu hides it) */
+html[data-banner] body:not(:has(.navbar-mobile.open)) .navbar {
+  top: calc(var(--banner-h) + 10px);
+}
+
+/* Reserve the banner's height at the top of pages while it exists */
+html[data-banner-open] .hero,
+html[data-banner-open] .page-header {
+  padding-top: calc(var(--nav-height) + var(--space-xl) + var(--banner-h) - 12px);
+}
+
+@media (max-width: 640px) {
+  .announce-long { display: none; }
+  .announce-short { display: inline; }
+  .announce-inner { padding: 0 2.75rem 3px 0.75rem; gap: 0.6rem; }
+  .announce-cta span, .announce-cta { font-size: 0.74rem; }
+}
+
+@media (max-width: 380px) {
+  .announce-text { display: none; }
+}
+
+/* ---------- Toasts ---------- */
+.toast {
+  gap: 0.65rem;
+  padding: 0.6rem 1.1rem 0.6rem 0.6rem;
+  overflow: hidden;
+  background: var(--color-text);
+  color: var(--color-bg);
+  border: 1.5px solid var(--color-text);
+  box-shadow: 4px 4px 0 var(--color-accent);
+  transform: translate(-50%, 24px) scale(0.96);
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-spring);
+}
+
+.toast.show {
+  transform: translate(-50%, 0) scale(1);
+}
+
+.toast-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-brand);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.toast .toast-icon i {
+  color: inherit;
+}
+
+.toast.show .toast-icon i {
+  animation: toast-pop 420ms var(--ease-spring) both;
+}
+
+/* Countdown bar so people can tell it will go away on its own */
+.toast-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+}
+
+.toast.show .toast-timer {
+  animation: toast-timer 2400ms linear both;
+}
+
+@keyframes toast-pop {
+  from { transform: scale(0) rotate(-30deg); }
+  to { transform: scale(1) rotate(0); }
+}
+
+@keyframes toast-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast.show .toast-icon i, .toast.show .toast-timer { animation: none; }
+}
+
+/* ---------- Copy chip ---------- */
+.copy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-text);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-fast);
+}
+
+.copy-chip:hover {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.footer-email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* ---------- "More" dropdown ---------- */
+.navbar-more-menu {
+  min-width: 270px;
+  padding: 6px;
+  border: 1.5px solid var(--color-text);
+  border-radius: var(--radius-md);
+  box-shadow: 5px 5px 0 var(--color-text);
+  transform-origin: top center;
+}
+
+.navbar-more-chev.open {
+  transform: rotate(180deg);
+}
+
+.navbar-more-item {
+  position: relative;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  outline-offset: -2px;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.navbar-more-menu.open .navbar-more-item {
+  animation: more-item-in 320ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes more-item-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.navbar-more-text {
+  flex: 1;
+}
+
+.navbar-more-arrow {
+  color: var(--color-accent);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity var(--duration-fast), transform var(--duration-base) var(--ease-spring);
+}
+
+.navbar-more-item:hover,
+.navbar-more-item:focus-visible,
+.navbar-more-item.active {
+  background: var(--color-accent-soft);
+}
+
+.navbar-more-item:hover .navbar-more-arrow,
+.navbar-more-item:focus-visible .navbar-more-arrow,
+.navbar-more-item.active .navbar-more-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+.navbar-more-item:hover .icon-tile {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+/* ---------- Mobile menu: circular reveal from the menu button ---------- */
+.navbar-mobile {
+  opacity: 1;
+  visibility: hidden;
+  clip-path: circle(0px at var(--menu-x, 100%) var(--menu-y, 0px));
+  transition: clip-path 620ms var(--ease-out), visibility 0s linear 620ms;
+}
+
+.navbar-mobile.open {
+  visibility: visible;
+  clip-path: circle(150vmax at var(--menu-x, 100%) var(--menu-y, 0px));
+  transition: clip-path 620ms var(--ease-out), visibility 0s;
+}
+
+.navbar-mobile-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar-mobile-link {
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out),
+              color var(--duration-fast), padding var(--duration-base) var(--ease-out);
+}
+
+.navbar-mobile-link:hover,
+.navbar-mobile-link:focus-visible {
+  color: var(--color-accent);
+  padding-left: var(--space-sm);
+}
+
+.navbar-mobile-link:hover i,
+.navbar-mobile-link.active i {
+  color: var(--color-accent);
+}
+
+.navbar-mobile-link.active .navbar-mobile-index {
+  color: var(--color-accent);
+}
+
+.navbar-mobile-foot {
+  margin-top: auto;
+  padding-top: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--duration-base) var(--ease-out) 300ms, transform var(--duration-base) var(--ease-out) 300ms;
+}
+
+.navbar-mobile.open .navbar-mobile-foot {
+  opacity: 1;
+  transform: none;
+}
+
+.navbar-mobile-foot-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-tertiary);
+}
+
+.navbar-mobile-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--color-text);
+  text-align: left;
+  word-break: break-all;
+  cursor: pointer;
+}
+
+.navbar-mobile-email i {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.navbar-mobile-social {
+  display: flex;
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-mobile,
+  .navbar-mobile.open {
+    transition: none;
+  }
+  .navbar-more-menu.open .navbar-more-item {
+    animation: none;
+  }
+}
+
+/* ---------- Calmer data colors: GitHub language hues, muted to sit with the palette ---------- */
+.gh-lang-bar span,
+.gh-dot,
+.project-lang-dot {
+  filter: saturate(0.55) brightness(0.98);
+}
+
+/* ---------- Theme switch: circular wipe via the View Transitions API ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

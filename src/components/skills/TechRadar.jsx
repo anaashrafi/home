@@ -25,16 +25,12 @@ const TechRadar = () => {
   return (
     <div className="radar" ref={ref}>
       <div className="radar-chart">
-        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Skill radar: ${data.map((d) => `${d.domain} ${d.score}`).join(", ")}`}>
+        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={`Skill radar: ${data.map((d) => `${d.domain} ${levelLabel(d.score)}`).join(", ")}`}>
           <defs>
-            <linearGradient id="radar-fill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.35" />
-            </linearGradient>
-            <linearGradient id="radar-stroke" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#06b6d4" />
-            </linearGradient>
+            <pattern id="radar-fill" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" style={{ fill: "var(--color-accent)", opacity: 0.14 }} />
+              <rect width="3" height="8" style={{ fill: "var(--color-accent)", opacity: 0.35 }} />
+            </pattern>
           </defs>
 
           {RINGS.map((ring) => (
@@ -51,7 +47,7 @@ const TechRadar = () => {
           })}
 
           <g className={`radar-shape ${visible ? "in" : ""}`} style={{ transformOrigin: `${C}px ${C}px` }}>
-            <polygon points={shape} fill="url(#radar-fill)" stroke="url(#radar-stroke)" strokeWidth="2.5" strokeLinejoin="round" />
+            <polygon points={shape} fill="url(#radar-fill)" style={{ stroke: "var(--color-accent)" }} strokeWidth="2" strokeLinejoin="round" />
             {data.map((d, i) => {
               const [x, y] = polar(i, n, d.score);
               return (
@@ -101,7 +97,7 @@ const TechRadar = () => {
               onMouseEnter={() => setActive(i)}
             >
               <span>{d.domain}</span>
-              <span className="radar-domain-score">{d.score}</span>
+              <span className="radar-domain-score">{levelLabel(d.score)}</span>
             </button>
           ))}
         </div>
@@ -114,11 +110,11 @@ const TechRadar = () => {
           <ul className="stack" style={{ "--gap": "0.85rem" }}>
             {current.skills.map((s) => (
               <li key={s.name}>
-                <div className="spread" style={{ fontSize: "var(--fs-sm)", marginBottom: 6 }}>
+                <div className="spread" style={{ fontSize: "var(--fs-sm)", marginBottom: 2 }}>
                   <strong>{s.name}</strong>
-                  <span className="radar-meta">{s.tags.slice(0, 3).join(" · ")}</span>
+                  <span className="radar-meta">{levelLabel(s.level)}</span>
                 </div>
-                <div className="progress"><div className="progress-fill" style={{ width: visible ? `${s.level}%` : 0 }} /></div>
+                <span className="radar-meta">{s.tags.slice(0, 3).join(" · ")}</span>
               </li>
             ))}
           </ul>

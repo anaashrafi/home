@@ -73,12 +73,6 @@
   color: var(--color-text-tertiary);
 }
 
-.visitor-counter {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  font-variant-numeric: tabular-nums;
-}
 
 @media (max-width: 640px) {
   .footer-bottom {

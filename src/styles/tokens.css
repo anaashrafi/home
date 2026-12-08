@@ -2,15 +2,19 @@
   Design tokens — single source of truth for color, spacing, type, motion.
   Theme is switched by toggling [data-theme] on <html>; ThemeContext handles that.
 
-  Identity: "aurora" — violet → blue → cyan gradient on a deep ink base,
-  Space Grotesk display type, glass surfaces.
+  Identity: "Field Manual" — an infrastructure engineer's working document.
+  Warm paper + ink by day, "night shift" graphite by night, signal orange with
+  a cobalt counter-accent, blueprint grid lines, soft-brutalist shapes (rounded
+  corners, ink outlines, hard offset shadows), grainy glow in the hero, hazard
+  stripes as the signature mark.
+  Type: Fraunces (editorial serif) / IBM Plex Sans / IBM Plex Mono.
 */
 
 :root {
   /* Type */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
@@ -37,10 +41,10 @@
   --space-2xl: 5.5rem;
   --space-3xl: 8rem;
 
-  /* Radius */
-  --radius-sm: 10px;
-  --radius-md: 18px;
-  --radius-lg: 26px;
+  /* Radius — soft-brutalist: rounded shapes, hard ink outlines and shadows */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
   --radius-full: 999px;
 
   /* Motion */
@@ -55,139 +59,149 @@
   --container-pad: clamp(1rem, 4vw, 2.5rem);
   --nav-height: 72px;
 
-  /* Brand — light */
-  --color-accent: #6d28d9;
-  --color-accent-hover: #5b21b6;
-  --color-accent-soft: rgba(109, 40, 217, 0.09);
+  /* Brand — light ("paper") */
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  --color-accent-soft: rgba(194, 65, 12, 0.1);
   --color-accent-contrast: #ffffff;
-  --color-accent-2: #0e7490;
-  --color-accent-2-soft: rgba(14, 116, 144, 0.1);
-  --gradient-brand: linear-gradient(115deg, #7c3aed 0%, #4f46e5 45%, #0891b2 100%);
-  --gradient-text: linear-gradient(100deg, #6d28d9 0%, #4338ca 50%, #0e7490 100%);
-  --aurora-1: rgba(124, 58, 237, 0.16);
-  --aurora-2: rgba(8, 145, 178, 0.13);
-  --aurora-3: rgba(236, 72, 153, 0.08);
+  --color-accent-2: #2f4bff;
+  --color-accent-2-soft: rgba(47, 75, 255, 0.1);
 
-  --color-success: #15803d;
-  --color-success-soft: rgba(21, 128, 61, 0.1);
-  --color-danger: #dc2626;
-  --color-danger-soft: rgba(220, 38, 38, 0.1);
+  /* Grainy glow fields used behind the hero (static, not drifting) */
+  --glow-1: rgba(255, 122, 61, 0.2);
+  --glow-2: rgba(47, 75, 255, 0.09);
+  --spotlight: rgba(194, 65, 12, 0.09);
+
+  /* Solid signal fill. Kept under the old "gradient" names so every surface
+     that painted a gradient now paints flat signal orange. Same value in both
+     modes: it always carries white text (5.2:1). */
+  --gradient-brand: #c2410c;
+  --gradient-text: var(--color-accent);
+  --stripes: repeating-linear-gradient(-45deg, var(--color-accent) 0 6px, transparent 6px 12px);
+
+  --color-success: #3f6212;
+  --color-success-soft: rgba(63, 98, 18, 0.11);
+  --color-danger: #b91c1c;
+  --color-danger-soft: rgba(185, 28, 28, 0.1);
 
   /* Neutrals — light (default) */
-  --color-bg: #faf9ff;
-  --color-bg-subtle: #f1eff9;
-  --color-bg-elevated: #ffffff;
-  --color-bg-inverse: #0f0d1a;
-  --color-border: #e6e3f2;
-  --color-border-strong: #d0cce3;
-  --color-text: #0f0d1a;
-  --color-text-secondary: #4b4763;
-  --color-text-tertiary: #6e6a85;
-  --color-scrim: rgba(15, 13, 26, 0.45);
+  --color-bg: #f3efe6;
+  --color-bg-subtle: #ebe5d8;
+  --color-bg-elevated: #fbf9f4;
+  --color-bg-inverse: #16150f;
+  --color-border: #d9d1bf;
+  --color-border-strong: #b9ad93;
+  --color-text: #16150f;
+  --color-text-secondary: #4a463b;
+  --color-text-tertiary: #6b6556;
+  --color-scrim: rgba(22, 21, 15, 0.45);
 
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(109, 40, 217, 0.12);
+  --glass-bg: var(--color-bg-elevated);
+  --glass-border: var(--color-border);
 
-  --heat-0: #ebe8f5;
-  --heat-1: #c4b5fd;
-  --heat-2: #8b5cf6;
-  --heat-3: #6d28d9;
-  --heat-4: #4c1d95;
+  --grid-line: rgba(30, 64, 175, 0.07);
+  --grid-line-major: rgba(30, 64, 175, 0.13);
+  --grain-opacity: 0.28;
 
-  --shadow-sm: 0 1px 2px rgba(15, 13, 26, 0.05);
-  --shadow-md: 0 10px 30px -8px rgba(76, 29, 149, 0.14);
-  --shadow-lg: 0 30px 60px -18px rgba(76, 29, 149, 0.25);
-  --shadow-glow: 0 0 0 1px rgba(124, 58, 237, 0.25), 0 12px 40px -10px rgba(124, 58, 237, 0.35);
+  --heat-0: #e6dfcf;
+  --heat-1: #f5c4a1;
+  --heat-2: #ec8a4f;
+  --heat-3: #c2410c;
+  --heat-4: #7c2d12;
+
+  /* Hard, offset, printed shadows — no blur */
+  --shadow-sm: 0 1px 0 var(--color-border);
+  --shadow-md: 3px 3px 0 var(--color-border-strong);
+  --shadow-lg: 5px 5px 0 var(--color-text);
+  --shadow-glow: 4px 4px 0 var(--color-text);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-accent: #a78bfa;
-    --color-accent-hover: #c4b5fd;
-    --color-accent-soft: rgba(167, 139, 250, 0.13);
-    --color-accent-contrast: #0b0817;
-    --color-accent-2: #22d3ee;
-    --color-accent-2-soft: rgba(34, 211, 238, 0.12);
-    --gradient-brand: linear-gradient(115deg, #8b5cf6 0%, #6366f1 45%, #06b6d4 100%);
-    --gradient-text: linear-gradient(100deg, #c4b5fd 0%, #818cf8 45%, #67e8f9 100%);
-    --aurora-1: rgba(124, 58, 237, 0.28);
-    --aurora-2: rgba(6, 182, 212, 0.18);
-    --aurora-3: rgba(236, 72, 153, 0.12);
+    --color-accent: #ff8a4c;
+    --color-accent-hover: #ffab7d;
+    --color-accent-soft: rgba(255, 138, 76, 0.13);
+    --color-accent-contrast: #12110d;
+    --color-accent-2: #8c9bff;
+    --color-accent-2-soft: rgba(140, 155, 255, 0.13);
+    --glow-1: rgba(255, 122, 61, 0.14);
+    --glow-2: rgba(92, 110, 255, 0.1);
+    --spotlight: rgba(255, 138, 76, 0.1);
 
-    --color-success: #4ade80;
-    --color-success-soft: rgba(74, 222, 128, 0.12);
-    --color-danger: #f87171;
-    --color-danger-soft: rgba(248, 113, 113, 0.12);
+    --color-success: #a3d977;
+    --color-success-soft: rgba(163, 217, 119, 0.12);
+    --color-danger: #ff8f8f;
+    --color-danger-soft: rgba(255, 143, 143, 0.12);
 
-    --color-bg: #07060d;
-    --color-bg-subtle: #11101b;
-    --color-bg-elevated: #15131f;
-    --color-bg-inverse: #f4f3fb;
-    --color-border: #24212f;
-    --color-border-strong: #363246;
-    --color-text: #f4f3fb;
-    --color-text-secondary: #aba7bf;
-    --color-text-tertiary: #8a86a0;
-    --color-scrim: rgba(3, 2, 8, 0.65);
+    --color-bg: #12110d;
+    --color-bg-subtle: #1a1914;
+    --color-bg-elevated: #201e18;
+    --color-bg-inverse: #ece6d6;
+    --color-border: #2e2b23;
+    --color-border-strong: #4a463a;
+    --color-text: #ece6d6;
+    --color-text-secondary: #b8b09c;
+    --color-text-tertiary: #918a76;
+    --color-scrim: rgba(5, 5, 3, 0.7);
 
-    --glass-bg: rgba(21, 19, 31, 0.62);
-    --glass-border: rgba(167, 139, 250, 0.12);
+    --grid-line: rgba(147, 180, 255, 0.05);
+    --grid-line-major: rgba(147, 180, 255, 0.095);
+    --grain-opacity: 0.12;
 
-    --heat-0: #1b1928;
-    --heat-1: #3b2a6b;
-    --heat-2: #5b3fb0;
-    --heat-3: #8b5cf6;
-    --heat-4: #c4b5fd;
+    --heat-0: #23211b;
+    --heat-1: #5a2a12;
+    --heat-2: #9a3f12;
+    --heat-3: #e8641f;
+    --heat-4: #ffab7d;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 10px 30px -8px rgba(0, 0, 0, 0.6);
-    --shadow-lg: 0 30px 60px -18px rgba(0, 0, 0, 0.7);
-    --shadow-glow: 0 0 0 1px rgba(167, 139, 250, 0.3), 0 12px 40px -10px rgba(139, 92, 246, 0.45);
+    --shadow-sm: 0 1px 0 var(--color-border);
+    --shadow-md: 3px 3px 0 #000;
+    --shadow-lg: 5px 5px 0 var(--color-accent);
+    --shadow-glow: 4px 4px 0 var(--color-accent);
   }
 }
 
 :root[data-theme="dark"] {
-  --color-accent: #a78bfa;
-  --color-accent-hover: #c4b5fd;
-  --color-accent-soft: rgba(167, 139, 250, 0.13);
-  --color-accent-contrast: #0b0817;
-  --color-accent-2: #22d3ee;
-  --color-accent-2-soft: rgba(34, 211, 238, 0.12);
-  --gradient-brand: linear-gradient(115deg, #8b5cf6 0%, #6366f1 45%, #06b6d4 100%);
-  --gradient-text: linear-gradient(100deg, #c4b5fd 0%, #818cf8 45%, #67e8f9 100%);
-  --aurora-1: rgba(124, 58, 237, 0.28);
-  --aurora-2: rgba(6, 182, 212, 0.18);
-  --aurora-3: rgba(236, 72, 153, 0.12);
+  --color-accent: #ff8a4c;
+  --color-accent-hover: #ffab7d;
+  --color-accent-soft: rgba(255, 138, 76, 0.13);
+  --color-accent-contrast: #12110d;
+  --color-accent-2: #8c9bff;
+  --color-accent-2-soft: rgba(140, 155, 255, 0.13);
+  --glow-1: rgba(255, 122, 61, 0.14);
+  --glow-2: rgba(92, 110, 255, 0.1);
+  --spotlight: rgba(255, 138, 76, 0.1);
 
-  --color-success: #4ade80;
-  --color-success-soft: rgba(74, 222, 128, 0.12);
-  --color-danger: #f87171;
-  --color-danger-soft: rgba(248, 113, 113, 0.12);
+  --color-success: #a3d977;
+  --color-success-soft: rgba(163, 217, 119, 0.12);
+  --color-danger: #ff8f8f;
+  --color-danger-soft: rgba(255, 143, 143, 0.12);
 
-  --color-bg: #07060d;
-  --color-bg-subtle: #11101b;
-  --color-bg-elevated: #15131f;
-  --color-bg-inverse: #f4f3fb;
-  --color-border: #24212f;
-  --color-border-strong: #363246;
-  --color-text: #f4f3fb;
-  --color-text-secondary: #aba7bf;
-  --color-text-tertiary: #8a86a0;
-  --color-scrim: rgba(3, 2, 8, 0.65);
+  --color-bg: #12110d;
+  --color-bg-subtle: #1a1914;
+  --color-bg-elevated: #201e18;
+  --color-bg-inverse: #ece6d6;
+  --color-border: #2e2b23;
+  --color-border-strong: #4a463a;
+  --color-text: #ece6d6;
+  --color-text-secondary: #b8b09c;
+  --color-text-tertiary: #918a76;
+  --color-scrim: rgba(5, 5, 3, 0.7);
 
-  --glass-bg: rgba(21, 19, 31, 0.62);
-  --glass-border: rgba(167, 139, 250, 0.12);
+  --grid-line: rgba(147, 180, 255, 0.05);
+  --grid-line-major: rgba(147, 180, 255, 0.095);
+  --grain-opacity: 0.12;
 
-  --heat-0: #1b1928;
-  --heat-1: #3b2a6b;
-  --heat-2: #5b3fb0;
-  --heat-3: #8b5cf6;
-  --heat-4: #c4b5fd;
+  --heat-0: #23211b;
+  --heat-1: #5a2a12;
+  --heat-2: #9a3f12;
+  --heat-3: #e8641f;
+  --heat-4: #ffab7d;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 10px 30px -8px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 30px 60px -18px rgba(0, 0, 0, 0.7);
-  --shadow-glow: 0 0 0 1px rgba(167, 139, 250, 0.3), 0 12px 40px -10px rgba(139, 92, 246, 0.45);
+  --shadow-sm: 0 1px 0 var(--color-border);
+  --shadow-md: 3px 3px 0 #000;
+  --shadow-lg: 5px 5px 0 var(--color-accent);
+  --shadow-glow: 4px 4px 0 var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

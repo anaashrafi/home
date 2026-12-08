@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useCallback, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useCallback, useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
 const ThemeContext = createContext();
@@ -19,7 +19,9 @@ export const ThemeProvider = ({ children }) => {
 
   const resolvedTheme = theme === 'system' ? systemTheme : theme;
 
-  useEffect(() => {
+  // Layout effect so the attribute lands in the same commit; the navbar's
+  // view-transition theme reveal relies on that.
+  useLayoutEffect(() => {
     document.documentElement.setAttribute('data-theme', resolvedTheme);
     document.documentElement.style.colorScheme = resolvedTheme;
   }, [resolvedTheme]);
