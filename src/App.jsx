@@ -27,7 +27,6 @@ const SkillsPage = lazy(() => import("./pages/SkillsPage"));
 const InterestsPage = lazy(() => import("./pages/InterestsPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const WorkPage = lazy(() => import("./pages/WorkPage"));
-const CaseStudyPage = lazy(() => import("./pages/CaseStudyPage"));
 const ResumePage = lazy(() => import("./pages/ResumePage"));
 const StatusPage = lazy(() => import("./pages/StatusPage"));
 
@@ -71,7 +70,6 @@ const AppRouter = () => {
         <Route path="/interests" element={withPage(InterestsPage)} />
         <Route path="/contact" element={withPage(ContactPage)} />
         <Route path="/work" element={withPage(WorkPage)} />
-        <Route path="/work/:slug" element={withPage(CaseStudyPage)} />
         <Route path="/resume" element={withPage(ResumePage)} />
         <Route path="/status" element={withPage(StatusPage)} />
 

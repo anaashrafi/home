@@ -1,5 +1,5 @@
 /*
-  Work: the landing-zone reference diagram and case studies.
+  Work: the landing-zone reference diagram.
 
   Everything here is grounded in EXPERIENCES (profile.js). Evidence entries point at an
   experience id plus a phrase that appears in one of its highlights; the UI quotes that
@@ -139,75 +139,3 @@ export const LANDING_ZONE = {
     },
   ],
 };
-
-/*
-  Case studies. Drafted only from the career history in profile.js.
-  `outcomes` is intentionally empty: add real, shareable results (numbers you can stand
-  behind) and the section appears automatically. Example:
-    outcomes: ["New AWS services approved in days rather than weeks"],
-*/
-export const CASE_STUDIES = [
-  {
-    slug: "organisation-guardrails",
-    exp: "auspost",
-    status: "In progress",
-    title: "Allow-list guardrails and service onboarding for an AWS organisation",
-    summary:
-      "Moving an enterprise AWS organisation to allow-list Service Control Policies, with a Service Catalog offering and an onboarding path for new services.",
-    context: [
-      "Enterprise AWS estates tend to grow by exception. Deny-list policies stop the known-bad, but every new service is available by default, and nobody quite owns the decision to use it.",
-      "The work at Australia Post is part of a wider platform modernisation and multi-cloud governance effort across AWS and hybrid cloud.",
-    ],
-    approach: [
-      { title: "Allow-list SCPs", body: "Implementing allow-list Service Control Policies across the AWS organisation, so a service is used only after it has been reviewed." },
-      { title: "A way in, not just a wall", body: "Pairing the guardrails with a new-service onboarding process and an AWS Service Catalog offering, so teams have a supported route to what they need." },
-      { title: "Backup as policy", body: "Delivering enterprise backup and recovery with AWS Backup, using tag-based plans for short- and long-term retention." },
-      { title: "Standards that outlast the project", body: "Defining multi-cloud and hybrid governance (guardrails, policies and architectural standards), and mentoring platform engineers through workshops and design reviews." },
-    ],
-    stack: ["AWS Organizations", "SCPs", "Service Catalog", "AWS Backup", "IAM", "Terraform"],
-    outcomes: [],
-  },
-  {
-    slug: "secure-agentic-ai",
-    exp: "thoughtworks",
-    status: "Delivered",
-    title: "A secure reference architecture for agentic AI on AWS",
-    summary:
-      "Designing and building, in Terraform, an AWS reference architecture for agentic AI workloads on Bedrock AgentCore, with security in the request path.",
-    context: [
-      "Agentic AI workloads add new ways to fail: prompt injection, leaked PII, and agents that call tools with more privilege than they should have.",
-      "The goal was a reusable reference architecture with layered ingress, a private runtime and managed agent tiers, all provisioned as code.",
-    ],
-    approach: [
-      { title: "Authenticate every request", body: "A multi-provider Lambda authoriser (Kinde, Cognito, HMAC, SigV4) behind API Gateway and WAF." },
-      { title: "Guardrails in the path", body: "Bedrock Guardrails to defend against prompt injection and PII exposure, applied inline rather than after the fact." },
-      { title: "Grounded retrieval", body: "Retrieval-augmented generation with Bedrock Knowledge Bases, Titan embeddings and OpenSearch Serverless." },
-      { title: "Shift-left on the infrastructure", body: "Terraform throughout, scanned with Checkov in CircleCI and GitHub Actions pipelines." },
-    ],
-    stack: ["AWS Bedrock", "AgentCore", "Guardrails", "OpenSearch Serverless", "API Gateway", "WAF", "Terraform", "Checkov"],
-    outcomes: [],
-  },
-  {
-    slug: "landing-zones-supply-chain",
-    exp: "accenture",
-    status: "Delivered",
-    title: "Multi-account landing zones and a secured software supply chain",
-    summary:
-      "Multi-account landing zones on AWS and GCP, Terraform with policy as code, and supply-chain security built into CI/CD across several enterprise programmes.",
-    context: [
-      "Several enterprise programmes each needed secure, repeatable delivery from development through to production, and an audit trail that would stand up to review.",
-      "As DevSecOps and Platform Engineering Lead I set the strategy, and built and scaled the teams to deliver it.",
-    ],
-    approach: [
-      { title: "Landing zones first", body: "Multi-account landing zones on AWS and GCP with centralised IAM, Transit Gateway, audit logging and cost guardrails." },
-      { title: "Policy as code", body: "Modular Terraform and Terraform Cloud frameworks with Sentinel policies, for audit-ready provisioning." },
-      { title: "Supply chain, end to end", body: "SAST, DAST, SCA, SBOM generation and image signing built into CI/CD." },
-      { title: "Posture, continuously", body: "CSPM across AWS and GCP with CIS benchmark enforcement and automated remediation." },
-    ],
-    stack: ["AWS", "GCP", "Terraform Cloud", "Sentinel", "OPA Gatekeeper", "Snyk", "SonarQube", "EKS", "GKE"],
-    outcomes: [],
-  },
-];
-
-export const caseStudyBySlug = (slug) => CASE_STUDIES.find((c) => c.slug === slug);
-export const experienceFor = (id) => byId[id];

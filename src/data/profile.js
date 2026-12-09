@@ -263,7 +263,7 @@ export const PAGES = [
   { icon: "fas fa-user-circle", label: "About", to: "/about" },
   { icon: "fas fa-route", label: "Experience", to: "/experience" },
   { icon: "fas fa-users-cog", label: "Leadership", to: "/leadership" },
-  { icon: "fas fa-diagram-project", label: "Work", to: "/work" },
+  { icon: "fas fa-diagram-project", label: "Architecture", to: "/work" },
   { icon: "fas fa-rocket", label: "Projects", to: "/projects" },
   { icon: "fas fa-code", label: "Skills", to: "/skills" },
   { icon: "fas fa-compass", label: "Interests", to: "/interests" },

@@ -58,7 +58,7 @@ const Footer = () => {
 
           <div className="footer-meta">
             <nav className="footer-meta-links" aria-label="Footer">
-              <Link to="/work">Work</Link>
+              <Link to="/work">Architecture</Link>
               <Link to="/resume">Resume</Link>
               <Link to="/status">Status</Link>
             </nav>
